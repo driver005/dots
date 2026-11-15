@@ -10,6 +10,7 @@ return {
       "3ZsForInsomnia/vs-code-companion",
       "ravitemer/codecompanion-history.nvim",
       "Davidyz/codecompanion-dap.nvim",
+      "jinzhongjia/codecompanion-gitcommit.nvim",
       -- "Davidyz/VectorCode", -- commented out
       "mrjones2014/codecompanion-ui.nvim",
     },
@@ -23,10 +24,23 @@ return {
       "CodeCompanionHistory",
       "CodeCompanionSummaries",
     },
-    -- No `event`: the `cmd` list above and `keys` below are already
-    -- exhaustive lazy-load triggers. `event = "VeryLazy"` (fires within a
-    -- tick of every startup regardless of use) made those pointless --
-    -- this plugin now only loads the first time it's actually invoked.
+    -- `event = "FileType gitcommit"`: needed for the gitcommit extension's
+    -- own auto-generate autocmd (registered inside CodeCompanion's own
+    -- setup()) to ever exist for a buffer nothing else here would trigger
+    -- CodeCompanion to load for -- Neogit's commit editor opens the real
+    -- COMMIT_EDITMSG file via :edit (confirmed in its own source), never
+    -- touching any CodeCompanion command/keymap, so without this the whole
+    -- plugin -- and the gitcommit extension inside it -- never loaded at
+    -- all. lazy.nvim re-fires the triggering FileType event once the
+    -- plugin finishes loading, so this still catches the very buffer that
+    -- triggered it, not just future ones.
+    -- Otherwise still on-demand: the `cmd` list below and `keys` further
+    -- down are the rest of the lazy-load triggers. `event = "VeryLazy"`
+    -- (fires within a tick of every startup regardless of use) made those
+    -- pointless --
+    -- this plugin now only loads the first time it's actually invoked
+    -- (a command/keymap, or entering a gitcommit buffer).
+    event = "FileType gitcommit",
 
     opts = function()
       -- Resolved once, reused everywhere below instead of hardcoding
@@ -35,6 +49,10 @@ return {
       -- that's the bug this whole block fixes: only the top-level `adapter`
       -- selector used to check for an installed binary at all.
       local function pick_agent()
+        -- Allow runtime override via <leader>aB picker
+        if vim.g.codecompanion_agent then
+          return vim.g.codecompanion_agent
+        end
         if vim.fn.executable("claude-agent-acp") == 1 then
           return "claude_code"
         elseif vim.fn.executable("opencode") == 1 then
@@ -82,6 +100,18 @@ return {
               })
             end,
           },
+          -- Plain HTTP adapter for gitcommit generation (ACP agents hang
+          -- on one-shot background calls). Reuses CODESTRAL_API_KEY.
+          http = {
+            mistral = function()
+              return require("codecompanion.adapters").extend("mistral", {
+                env = { api_key = "CODESTRAL_API_KEY" },
+                schema = {
+                  model = { default = "mistral-small-latest" },
+                },
+              })
+            end,
+          },
         },
         rules = {
           global_skills = {
@@ -121,6 +151,9 @@ return {
               { path = "CLAUDE.local.md", parser = "claude" },
               { path = "~/.claude/CLAUDE.md", parser = "claude" },
               { path = "~/.config/opencode/AGENTS.md" },
+              -- Auto-loaded once "Analyze Codebase" (<leader>apc, prompt
+              -- library below) has generated it.
+              "CODEBASE_ANALYSIS.md",
               -- ── Always-on skills ──────────────────────────────────
               { path = "~/.claude/skills/caveman/SKILL.md", parser = "claude" },
             },
@@ -154,7 +187,9 @@ return {
                 enabled = function(adapter)
                   return adapter.type == "http"
                 end,
-                trigger = 0.75,
+                compaction = {
+                  trigger = 0.75,
+                },
               },
             },
             slash_commands = {
@@ -495,6 +530,48 @@ You are an expert programmer and software engineer working inside Neovim.
               make_slash_commands = true,
             },
           } or nil,
+          -- Auto-generates the commit message when entering a gitcommit
+          -- buffer -- Neogit's own commit editor uses that same filetype
+          -- (standard git convention), so this covers Neogit's commit flow
+          -- without needing anything Neogit-specific. `adapter = agent`
+          -- reuses the same resolved backend as everything else in this
+          -- file, instead of hardcoding a separate one.
+          gitcommit = {
+            callback = "codecompanion._extensions.gitcommit",
+            opts = {
+              adapter = "mistral",
+              model = "mistral-small-latest",
+              -- Default is {"English","Chinese","Japanese","French"} --
+              -- with more than one language configured, langs.lua pops up
+              -- an interactive vim.ui.select "Select language:" prompt on
+              -- EVERY generation attempt, including the automatic
+              -- WinEnter/CursorMoved ones auto_generate fires on. Get that
+              -- prompt dismissed or ignored (easy when you're not
+              -- expecting an interactive popup from something
+              -- "automatic") and generation silently aborts with no
+              -- message and no error -- this was the actual "not
+              -- generated correctly and inserted" bug. One language here
+              -- skips the picker entirely (langs.lua: #_langs==1 calls
+              -- the callback directly).
+              languages = { "English" },
+              exclude_files = {
+                "*.pb.go", "*.min.js", "*.min.css", "package-lock.json",
+                "yarn.lock", "*.log", "dist/*", "build/*", ".next/*",
+                "node_modules/*", "vendor/*",
+              },
+              buffer = {
+                enabled = true,
+                -- <leader>gn ("new ai message"), buffer-local to the
+                -- gitcommit editor -- <leader>gc is now Neogit's own log
+                -- view (neogit.lua), <leader>gg opens Neogit itself.
+                keymap = "<leader>gn",
+                auto_generate = true,
+                skip_auto_generate_on_amend = false,
+              },
+              use_commit_history = true,
+              commit_history_count = 10,
+            },
+          },
           history = {
             enabled = true,
             opts = {
@@ -682,6 +759,57 @@ You are an expert programmer and software engineer working inside Neovim.
               },
             },
           },
+          -- Closest real equivalent to Blitzy's "ingest whole repo, produce
+          -- one comprehensive spec doc": repomix packs the project into a
+          -- single file first (a real, reproducible artifact -- not just
+          -- context stuffed into one throwaway prompt), then the agent
+          -- (claude-agent-acp/opencode, whichever `agent` resolved to --
+          -- both are full agentic sessions with real file-write tools, not
+          -- plain chat completions) reads it and writes the analysis
+          -- straight to CODEBASE_ANALYSIS.md itself. That file is in the
+          -- `default` rules list above, so once it exists, every future
+          -- CodeCompanion session auto-loads it as context -- same
+          -- mechanism CLAUDE.md already gets.
+          ["Analyze Codebase"] = {
+            interaction = "chat",
+            description = "Pack the repo with repomix, have the agent write a full architecture + style analysis to CODEBASE_ANALYSIS.md",
+            opts = { short_name = "analyze_codebase", auto_submit = true, mapping = "<leader>apc" },
+            prompts = {
+              {
+                role = "user",
+                content = function()
+                  local root = vim.fs.root(0, { ".git" }) or vim.fn.getcwd()
+                  local pack_path = root .. "/.codecompanion/repomix-output.xml"
+                  vim.fn.mkdir(root .. "/.codecompanion", "p")
+                  local result = vim.system(
+                    { "npx", "-y", "repomix", "--output", pack_path },
+                    { cwd = root }
+                  ):wait()
+                  if result.code ~= 0 then
+                    return "repomix failed (repo too large to pack, or npx unavailable) -- "
+                      .. "explore the codebase directly instead: "
+                      .. (result.stderr or "")
+                      .. "\n\nEither way, write a comprehensive analysis to "
+                      .. root
+                      .. "/CODEBASE_ANALYSIS.md covering: architecture and module boundaries, "
+                      .. "per-directory purpose, naming/style conventions actually in use, "
+                      .. "notable patterns or idioms, and anything a new contributor would "
+                      .. "need to know before making changes."
+                  end
+                  return "The whole repo is packed at "
+                    .. pack_path
+                    .. " (repomix output -- read it directly, don't re-glob the tree). "
+                    .. "Write a comprehensive analysis to "
+                    .. root
+                    .. "/CODEBASE_ANALYSIS.md covering: architecture and module boundaries, "
+                    .. "per-directory purpose, naming/style conventions actually in use, "
+                    .. "notable patterns or idioms, and anything a new contributor would need "
+                    .. "to know before making changes. Be thorough -- this becomes the "
+                    .. "standing context every future session in this repo starts with."
+                end,
+              },
+            },
+          },
           ["Implement"] = {
             interaction = "inline",
             description = "Implement a function/method from its declaration or stub",
@@ -749,6 +877,46 @@ You are an expert programmer and software engineer working inside Neovim.
       { "<leader>ac", "<cmd>CodeCompanion<cr>", mode = { "n", "v" }, desc = "Inline prompt" },
       { "<leader>ab", "<cmd>CodeCompanionChat Add<cr>", mode = { "v" }, desc = "Add selection to chat" },
       {
+        "<leader>aB",
+        function()
+          local agents = {}
+          if vim.fn.executable("claude-agent-acp") == 1 then
+            table.insert(agents, { name = "claude_code", cmd = "claude-agent-acp", desc = "Claude Code (ACP)" })
+          end
+          if vim.fn.executable("opencode") == 1 then
+            table.insert(agents, { name = "opencode", cmd = "opencode", desc = "OpenCode (ACP)" })
+          end
+          if vim.fn.executable("claude") == 1 then
+            table.insert(agents, { name = "claude_code", cmd = "claude", desc = "Claude Code CLI (terminal)" })
+          end
+          if vim.fn.executable("opencode") == 1 then
+            table.insert(agents, { name = "opencode", cmd = "opencode", desc = "OpenCode CLI (terminal)" })
+          end
+          if #agents == 0 then
+            vim.notify("No AI agents found on PATH", vim.log.levels.WARN)
+            return
+          end
+          vim.ui.select(agents, {
+            prompt = "Pick CodeCompanion backend:",
+            format_item = function(a)
+              return a.desc .. "  (" .. a.cmd .. ")"
+            end,
+          }, function(choice)
+            if not choice then
+              return
+            end
+            -- Set the adapter for this session
+            vim.g.codecompanion_agent = choice.name
+            -- Open chat with the selected adapter
+            vim.cmd("CodeCompanionChat")
+            -- The adapter will be picked up by the config's adapter function
+            vim.notify("Opened chat with " .. choice.desc, vim.log.levels.INFO)
+          end)
+        end,
+        mode = { "n" },
+        desc = "Pick CodeCompanion backend & open chat",
+      },
+      {
         "<leader>aw",
         function()
           local cc = require("codecompanion")
@@ -809,6 +977,7 @@ You are an expert programmer and software engineer working inside Neovim.
       { "<leader>api", mode = { "v" }, desc = "Implement" },
       { "<leader>apv", mode = { "v" }, desc = "Review" },
       { "<leader>apd", mode = { "n" }, desc = "Fix diagnostics" },
+      { "<leader>apc", mode = { "n" }, desc = "Analyze codebase" },
       { "<leader>apg", mode = { "n" }, desc = "Commit message" },
       { "<leader>ah", "<cmd>CodeCompanionHistory<cr>", mode = { "n" }, desc = "Chat history" },
       {
@@ -899,6 +1068,20 @@ You are an expert programmer and software engineer working inside Neovim.
       end
 
       require("code-companion-picker").setup({ picker = "snacks" })
+
+      -- codecompanion 20 wants `{ data = chunk }`; gitcommit still passes the raw chunk, so every chunk parsed to nil ("Generated content is empty").
+      local adapters = require("codecompanion.adapters")
+      if not adapters._gitcommit_chunk_shim then
+        local call_handler = adapters.call_handler
+        adapters.call_handler = function(adapter, name, args)
+          if name == "parse_chat" and type(args) == "string" then
+            args = { data = args }
+          end
+          return call_handler(adapter, name, args)
+        end
+        adapters._gitcommit_chunk_shim = true
+      end
+
       require("codecompanion").setup(opts)
 
       local ok, wk = pcall(require, "which-key")
