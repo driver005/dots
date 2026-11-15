@@ -72,22 +72,4 @@ if ! command_exists fdfind && ! command_exists fd; then
     fi
 fi
 
-# 3. Install lazygit if not installed
-if ! command_exists lazygit; then
-    echo "Lazygit not found. Installing Lazygit..."
-    if command_exists pacman; then
-        sudo pacman -S --noconfirm lazygit
-    elif command_exists dnf; then
-        sudo dnf install -y lazygit
-    elif command_exists brew; then
-        brew install lazygit
-    else
-        LAZYGIT_VERSION=$(curl -s "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | \grep -Po '"tag_name": *"v\K[^"]*')
-        curl -Lo lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_Linux_${LAZYGIT_ARCH}.tar.gz"
-        tar xf lazygit.tar.gz lazygit
-        sudo install lazygit -D -t /usr/local/bin/
-        rm -f lazygit.tar.gz lazygit
-    fi
-fi
-
 echo "Neovim setup has been completed successfully!"

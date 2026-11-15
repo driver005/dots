@@ -7,6 +7,16 @@ vim.lsp.log.set_level("trace")
 
 vim.filetype.add({ extension = { cppm = "cpp" } })
 
+-- Bazel's "ERROR: file:line:col: message" doesn't match nvim's default
+-- errorformat -- wrapped continuation lines and bazel's other bare ERROR:
+-- messages were getting mis-parsed as their own bogus quickfix entries
+-- (lnum=0, no real file), which crashed Trouble ("Invalid cursor line:
+-- out of range") when it tried to jump to one. vim.opt:prepend/append
+-- mis-escape %-G/%E here (confirmed live, throws E377) -- plain Lua
+-- string concat avoids that. %-G%.%# at the end drops anything that
+-- didn't match a real pattern instead of turning it into a garbage entry.
+vim.o.errorformat = "%EERROR: %f:%l:%c: %m," .. vim.o.errorformat .. ",%-G%.%#"
+
 -- Bigger recentf/savehist, like Emacs' larger recentf-max-saved-items/history
 vim.opt.shada = "!,'1000,<100,s10,h"
 vim.opt.history = 1000

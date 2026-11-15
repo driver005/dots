@@ -5,6 +5,7 @@ return {
       { mode = { "n", "v" }, { "<leader>h", name = "git hunk", icon = "📝" } },
       { mode = { "n", "v" }, { "<leader>gn", name = "Neogit", icon = "🐙" } },
       { mode = { "n", "v" }, { "<leader>fW", name = "Sudo Write", icon = "󰌋 " } },
+      { mode = { "n", "v" }, { "<leader>at", name = "Tabby menu", icon = "" } },
       -- Doom's own SPC i "insert" group (+which-key.el): file path, ex
       -- path, and now emoji all live under the same insert-something
       -- prefix there.

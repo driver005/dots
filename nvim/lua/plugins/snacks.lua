@@ -23,6 +23,11 @@ return {
           explorer = {
             hidden = true,
             ignored = true,
+            -- Snacks' own default is auto_close=false / jump.close=false
+            -- (explorer stays open as a persistent sidebar) -- close it
+            -- once a file is actually opened.
+            auto_close = true,
+            jump = { close = true },
           },
         },
       },

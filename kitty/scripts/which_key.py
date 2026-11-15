@@ -48,7 +48,9 @@ GROUPS = [
         ("s", "save session only"),
     ]),
     ("g", "git", [
-        ("g", "lazygit"),
+        ("g", "neogit"),
+        ("c", "old commits (log)"),
+        ("n", "new ai message"),
     ]),
     ("f", "find", [
         ("f", "files (fzf -> editor)"),

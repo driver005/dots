@@ -230,6 +230,12 @@ if ! command_exists luarocks; then
     $PKG_INSTALL luarocks
 fi
 
+# Install glow if not installed (nvim/lua/plugins/markdown-preview-split.lua's <leader>cP)
+if ! command_exists glow; then
+    echo "glow not found. Installing glow..."
+    $PKG_INSTALL glow
+fi
+
 # Install ast-grep if not installed
 if ! command_exists sg; then
     echo "ast-grep not found. Installing ast-grep..."

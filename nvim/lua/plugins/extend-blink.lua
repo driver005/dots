@@ -12,15 +12,30 @@ return {
         list = { selection = { preselect = true, auto_insert = false } },
         documentation = { auto_show = true, auto_show_delay_ms = 250 },
       },
+      -- Off by default in blink.cmp AND left commented out in LazyVim's
+      -- own blink extra -- this is VSCode's "parameter hints auto-popup
+      -- while typing a function call" (type `foo(` and it just appears),
+      -- vs here needing a manual <c-k> press without this.
+      signature = { enabled = true },
       sources = {
-        -- No "minuet" here: Tabby (plugins/tabby.lua) is the inline AI
-        -- completion engine now, as its own ghost-text overlay, not a blink
-        -- source -- matching Doom Emacs, which has no Codestral capf either.
-        default = { "lsp", "path", "snippets", "buffer" },
+        -- Tabby plugs INTO blink (its own inlineCompletion LSP request,
+        -- see config/tabby_blink.lua -- vim-tabby ships no native blink
+        -- integration itself). cursortab stays OUT of blink entirely and
+        -- renders its own independent overlay (blink.enabled=false in
+        -- cursortab.lua) -- two deliberately separate flows, not merged
+        -- into one surface.
+        default = { "lsp", "path", "snippets", "buffer", "tabby" },
         per_filetype = {
           codecompanion = { "codecompanion" },
         },
         providers = {
+          tabby = {
+            module = "config.tabby_blink",
+            name = "tabby",
+            async = true,
+            timeout_ms = 5000,
+            score_offset = 50,
+          },
           codecompanion = {
             name = "codecompanion",
             module = "codecompanion.providers.completion.blink",

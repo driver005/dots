@@ -34,6 +34,22 @@ return {
             cond = require("lazy.status").has_updates,
             color = function() return { fg = Snacks.util.color("Special") } end,
           },
+          -- Distinct icons: Tabby (plugs into blink, config/tabby_blink.lua)
+          -- vs cursortab (independent overlay, blink.enabled=false).
+          -- stylua: ignore
+          {
+            function() return "" end,
+            cond = function()
+              return vim.tbl_contains(vim.tbl_map(function(c) return c.name end, vim.lsp.get_clients({ bufnr = 0 })), "tabby")
+            end,
+            color = function() return { fg = Snacks.util.color("Function") } end,
+          },
+          -- stylua: ignore
+          {
+            function() return "󰌒" end,
+            cond = function() return package.loaded["cursortab"] ~= nil end,
+            color = function() return { fg = Snacks.util.color("Special") } end,
+          },
         },
         lualine_y = {}, -- removes cursor location
         lualine_z = {}, -- removes time

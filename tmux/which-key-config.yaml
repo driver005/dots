@@ -606,9 +606,18 @@ items:
   - name: +Open
     key: o
     menu:
-      - name: Lazygit
+      - name: "+Git"
         key: g
-        command: 'display-popup -E -w 90% -h 90% -d "#{pane_current_path}" lazygit'
+        menu:
+          - name: Neogit
+            key: g
+            command: 'display-popup -E -w 90% -h 90% -d "#{pane_current_path}" nvim -c Neogit'
+          - name: Old commits
+            key: c
+            command: 'display-popup -E -w 90% -h 90% -d "#{pane_current_path}" nvim -c "Neogit log"'
+          - name: New AI message
+            key: n
+            command: 'display-popup -E -w 90% -h 90% -d "#{pane_current_path}" nvim -c "Neogit commit"'
       - name: Nvim (editor)
         key: e
         command: 'new-window -c "#{pane_current_path}" -n editor nvim'
@@ -630,10 +639,21 @@ items:
       - name: "+Sticky|open"
         key: space
         menu:
-          - name: Lazygit
+          - name: "+Git"
             key: g
-            command: 'display-popup -E -w 90% -h 90% -d "#{pane_current_path}" lazygit'
-            transient: true
+            menu:
+              - name: Neogit
+                key: g
+                command: 'display-popup -E -w 90% -h 90% -d "#{pane_current_path}" nvim -c Neogit'
+                transient: true
+              - name: Old commits
+                key: c
+                command: 'display-popup -E -w 90% -h 90% -d "#{pane_current_path}" nvim -c "Neogit log"'
+                transient: true
+              - name: New AI message
+                key: n
+                command: 'display-popup -E -w 90% -h 90% -d "#{pane_current_path}" nvim -c "Neogit commit"'
+                transient: true
           - name: Nvim (editor)
             key: e
             command: 'new-window -c "#{pane_current_path}" -n editor nvim'

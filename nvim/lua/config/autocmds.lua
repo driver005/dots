@@ -24,6 +24,21 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+-- Treesitter-based folding (LazyVim's own default, treesitter.lua) crashes
+-- on this markdown codebase's files -- "Index out of bounds" in
+-- get_node_text, same byte-offset issue multi-byte UTF-8 chars (em-dashes)
+-- trigger in render-markdown's inline handler too. Falls back to indent
+-- folding for markdown specifically; registered on VeryLazy (after
+-- treesitter's own FileType autocmd already set foldmethod=expr), so this
+-- runs second and overrides it for markdown buffers only.
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "markdown",
+  group = vim.api.nvim_create_augroup("markdown_safe_foldmethod", { clear = true }),
+  callback = function()
+    vim.opt_local.foldmethod = "indent"
+  end,
+})
+
 -- Continuous auto-revert (like Emacs' global-auto-revert-mode): LazyVim
 -- already :checktime's on FocusGained/TermClose/TermLeave, which catches
 -- "I alt-tabbed away and something else changed the file" -- this adds the
