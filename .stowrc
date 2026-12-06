@@ -13,4 +13,5 @@
 --ignore=^hypernation$
 --ignore=^lem$
 --ignore=^scripts$
+--ignore=^windows$
 

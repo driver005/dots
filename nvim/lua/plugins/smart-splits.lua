@@ -1,6 +1,13 @@
 return {
   "mrjones2014/smart-splits.nvim",
-  build = "./kitty/install-kittens.bash",
+  -- Kitty integration is Unix-only; Windows Terminal/Alacritty use the
+  -- plugin's normal window keymaps, so skip the installer there.
+  build = function()
+    if vim.fn.has("win32") == 1 then
+      return
+    end
+    vim.fn.system({ "bash", "./kitty/install-kittens.bash" })
+  end,
   keys = {
     -- A-hjkl: nvim <-> tmux pane nav (replaces vim-tmux-navigator, which
     -- caused a cursor-jump-on-scroll redraw glitch inside tmux). smart-splits

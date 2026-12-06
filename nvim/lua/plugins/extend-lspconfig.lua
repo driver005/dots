@@ -2,6 +2,22 @@ return {
   {
     "neovim/nvim-lspconfig",
     opts = function(_, opts)
+      -- clangd lives at /usr/bin/clangd on the Linux install, but Windows
+      -- ships it via LLVM/winget or Mason. Resolve PATH first, then Mason,
+      -- then the old absolute path only on Unix.
+      local is_windows = vim.fn.has("win32") == 1
+      local clangd = vim.fn.exepath("clangd")
+      if clangd == "" then
+        local mason_clangd = vim.fn.stdpath("data")
+          .. "/mason/bin/clangd"
+          .. (is_windows and ".exe" or "")
+        if vim.fn.executable(mason_clangd) == 1 then
+          clangd = mason_clangd
+        else
+          clangd = is_windows and "clangd" or "/usr/bin/clangd"
+        end
+      end
+
       -- <leader>ca: auto-apply the code action immediately when exactly one
       -- is available, otherwise fall back to the normal picker.
       vim.api.nvim_create_autocmd("LspAttach", {
@@ -114,7 +130,7 @@ return {
         },
         clangd = {
           cmd = {
-            "/usr/bin/clangd",
+            clangd,
             "--background-index",
             "--clang-tidy",
             -- Richer completion items (more detail per candidate, closer

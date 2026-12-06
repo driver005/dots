@@ -17,8 +17,14 @@
 # You can remove these comments if you want or leave
 # them for future reference.
 
-# 2kabhishek/tdo note-taking CLI
-$env.NOTES_DIR = ($env.HOME | path join "notes")
+# 2kabhishek/tdo note-taking CLI ($nu.home-path works on Linux and Windows)
+$env.NOTES_DIR = ($nu.home-path | path join "notes")
 # Default editor
 $env.EDITOR = "nvim"
 $env.VISUAL = "nvim"
+
+# uv / pip --user installs land here on both platforms.
+let local_bin = ($nu.home-path | path join ".local" "bin")
+if ($local_bin | path exists) {
+    $env.PATH = ($env.PATH | prepend $local_bin)
+}

@@ -80,8 +80,12 @@ end
 return {
   {
     "TabbyML/vim-tabby",
-    -- Skip entirely on machines without tabby-agent-lts installed.
+    -- Skip entirely on machines without tabby-agent-lts installed. Native
+    -- Windows is skipped too: the service management below is systemd-only.
     cond = function()
+      if vim.fn.has("win32") == 1 then
+        return false
+      end
       return vim.fn.executable(vim.fn.expand("~/.local/bin/tabby-agent-lts")) == 1
     end,
     event = "InsertEnter",

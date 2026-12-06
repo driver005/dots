@@ -1,3 +1,6 @@
+local is_windows = vim.fn.has("win32") == 1
+local null_redirect = is_windows and "2>nul" or "2>/dev/null"
+
 return {
   {
     "olimorris/codecompanion.nvim",
@@ -203,7 +206,7 @@ return {
               ["xmake_targets"] = {
                 description = "Insert xmake build targets",
                 callback = function(chat)
-                  local handle = io.popen("xmake show -l targets 2>/dev/null")
+                  local handle = io.popen("xmake show -l targets " .. null_redirect)
                   if handle then
                     local result = handle:read("*a")
                     handle:close()
@@ -257,7 +260,7 @@ return {
                   local cwd = vim.fn.getcwd()
                   local lines = { "Project root: " .. cwd, "" }
 
-                  local handle = io.popen("git ls-files 2>/dev/null")
+                  local handle = io.popen("git ls-files " .. null_redirect)
                   local git_files = handle and handle:read("*a") or ""
                   if handle then
                     handle:close()
@@ -282,7 +285,7 @@ return {
                         table.insert(lines, "    " .. fname)
                       end
                     end
-                  else
+                  elseif not is_windows then
                     table.insert(lines, "## Source tree (find fallback)")
                     local fh = io.popen(
                       "find . -type f \\( -name '*.cpp' -o -name '*.cppm' -o -name '*.h' "
@@ -298,12 +301,14 @@ return {
                         table.insert(lines, "  " .. l)
                       end
                     end
+                  else
+                    table.insert(lines, "## Source tree (git ls-files returned nothing)")
                   end
 
                   local xmake_f = io.open(cwd .. "/xmake.lua", "r")
                   if xmake_f then
                     xmake_f:close()
-                    local th = io.popen("xmake show -l targets 2>/dev/null")
+                    local th = io.popen("xmake show -l targets " .. null_redirect)
                     if th then
                       local targets = th:read("*a")
                       th:close()
@@ -1060,7 +1065,7 @@ You are an expert programmer and software engineer working inside Neovim.
 
     config = function(_, opts)
       -- Only setup vs-code-companion if inside a git repo
-      local git_root = vim.fn.systemlist("git rev-parse --show-toplevel 2>/dev/null")[1]
+      local git_root = vim.fn.systemlist("git rev-parse --show-toplevel " .. null_redirect)[1]
       if git_root and git_root ~= "" then
         require("vs-code-companion").setup({
           directories = { ".github/prompts", ".github/chatmodes" },

@@ -1,0 +1,11 @@
+# Keep the same checkout usable on Linux, WSL and Windows.
+/setup.ps1        text eol=crlf
+/windows/*.ps1    text eol=crlf
+/windows/*.json   text eol=lf
+
+*.sh              text eol=lf
+*.nu              text eol=lf
+nvim/**/*.lua     text eol=lf
+alacritty/*.toml  text eol=lf
+starship/*.toml   text eol=lf
+helix/*.toml      text eol=lf

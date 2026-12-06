@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# This script targets Linux and WSL. Native Windows uses setup.ps1.
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+        echo "Native Windows detected. Run: pwsh -ExecutionPolicy Bypass -File ./setup.ps1"
+        exit 1
+        ;;
+esac
+
 # Auto-detect architecture if not provided
 if [ -z "$1" ]; then
     ARCH=$(uname -m)

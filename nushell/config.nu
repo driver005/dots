@@ -17,8 +17,12 @@
 # You can remove these comments if you want or leave
 # them for future reference.
 
-[env]
-$env.STARSHIP_CONFIG = "~/.config/starship/starship.toml"
+$env.STARSHIP_CONFIG = ($nu.home-path | path join ".config" "starship" "starship.toml")
 
-mkdir ($nu.data-dir | path join "vendor/autoload")
-starship init nu | save -f ($nu.data-dir | path join "vendor/autoload/starship.nu")
+if not (which starship | is-empty) {
+    let autoload = ($nu.data-dir | path join "vendor" "autoload")
+    if not ($autoload | path exists) {
+        mkdir $autoload
+    }
+    starship init nu | save -f ($autoload | path join "starship.nu")
+}

@@ -25,9 +25,25 @@ source ~/.bashrc
 
 # Run
 
+Linux (or WSL2):
+
 ```bash
 ./setup.sh
 ```
+
+# Windows
+
+Native Windows (Neovim, Helix, Nushell, Starship, Alacritty, Windows Terminal):
+
+```powershell
+git clone <this-repo> $HOME\dots
+cd $HOME\dots
+pwsh -ExecutionPolicy Bypass -File .\setup.ps1
+# or, before PowerShell 7 is installed:
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+See `windows/README.md` for flags and the list of Linux-only pieces. For full parity (tmux, kitty, systemd services, hibernation), use WSL2 and run `./setup.sh` inside it.
 
 # Power Management & Safe Hibernation
 

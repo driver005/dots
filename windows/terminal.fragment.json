@@ -1,0 +1,48 @@
+{
+  "$help": "Manual fallback for Windows Terminal. setup.ps1 merges this automatically; if it cannot parse your settings.json, add the scheme to schemes[] and the profile to profiles.list[].",
+  "schemes": [
+    {
+      "name": "Catppuccin Mocha (dots)",
+      "background": "#1E1D2F",
+      "foreground": "#D9E0EE",
+      "cursorColor": "#F5E0DC",
+      "selectionBackground": "#575268",
+      "black": "#6E6C7E",
+      "red": "#F28FAD",
+      "green": "#ABE9B3",
+      "yellow": "#FAE3B0",
+      "blue": "#96CDFB",
+      "purple": "#F5C2E7",
+      "cyan": "#89DCEB",
+      "white": "#D9E0EE",
+      "brightBlack": "#988BA2",
+      "brightRed": "#F28FAD",
+      "brightGreen": "#ABE9B3",
+      "brightYellow": "#FAE3B0",
+      "brightBlue": "#96CDFB",
+      "brightPurple": "#F5C2E7",
+      "brightCyan": "#89DCEB",
+      "brightWhite": "#D9E0EE"
+    }
+  ],
+  "profiles": [
+    {
+      "name": "Nushell (dots)",
+      "commandline": "nu.exe",
+      "startingDirectory": "%USERPROFILE%",
+      "colorScheme": "Catppuccin Mocha (dots)",
+      "font": { "face": "FiraCode Nerd Font", "size": 12 },
+      "padding": "4, 4, 4, 4",
+      "opacity": 95,
+      "useAcrylic": false
+    },
+    {
+      "name": "PowerShell 7 (dots)",
+      "commandline": "pwsh.exe -NoLogo",
+      "startingDirectory": "%USERPROFILE%",
+      "colorScheme": "Catppuccin Mocha (dots)",
+      "font": { "face": "FiraCode Nerd Font", "size": 12 },
+      "padding": "4, 4, 4, 4"
+    }
+  ]
+}
