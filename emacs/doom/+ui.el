@@ -2,8 +2,55 @@
 
 ;; Default Doom theme
 (setq doom-theme 'doom-one)
+
+;; Missing glyph fallback is a known redisplay/performance killer (and the
+;; reason Doom's doctor complains about Symbola). Use the installed Nerd
+;; Font for code/symbols and Noto for emoji instead of falling back.
+(setq doom-font (font-spec :family "FiraCode Nerd Font" :size 13)
+      doom-big-font (font-spec :family "FiraCode Nerd Font" :size 18)
+      doom-variable-pitch-font (font-spec :family "Fira Sans" :size 13)
+      doom-symbol-font (font-spec :family "Symbols Nerd Font Mono" :size 13)
+      doom-emoji-font (font-spec :family "Noto Color Emoji" :size 13))
+
 ;; Enable line numbers
 (setq display-line-numbers-type t)
+
+;; Line-number redisplay cost: a fixed width avoids per-command width
+;; recalculation, and width-start nil avoids a full-buffer count-lines scan
+;; when the mode turns on.
+(setq-default display-line-numbers-width 3
+              display-line-numbers-width-start nil
+              display-line-numbers-grow-only nil)
+
+;; PGTK input methods are a known source of input/redraw lag (Emacs bug
+;; #72960). With a plain US layout there is nothing to lose here; users who
+;; need IBus/Rime for CJK should remove this or set GTK_IM_MODULE back.
+(defun +pgtk-disable-im-context (&optional frame)
+  (when (fboundp 'pgtk-use-im-context)
+    (ignore-errors
+      (pgtk-use-im-context nil (and frame (frame-terminal frame))))))
+
+(when (display-graphic-p)
+  (+pgtk-disable-im-context))
+(add-hook 'after-make-frame-functions #'+pgtk-disable-im-context)
+
+;; PGTK/Wayland on some drivers (notably NVIDIA) shows cursor/display
+;; artifacts. This is the workaround Doom itself recommends for flicker;
+;; it trades a little tearing risk for far fewer full-frame redraws.
+(when (or (eq window-system 'pgtk)
+          (and (boundp 'system-configuration-features)
+               (string-match-p "PGTK" system-configuration-features)))
+  (add-to-list 'default-frame-alist '(inhibit-double-buffering . t)))
+
+;; Only draw a cursor/region in the focused window. Doom sets this too, but
+;; re-assert it here because it is exactly the "phantom cursor" symptom and
+;; some modes set buffer-local cursor variants.
+(setq-default cursor-in-non-selected-windows nil)
+(setq highlight-nonselected-windows nil)
+
+;; Word-count mode-line updates are a known cursor-lag source.
+(when (boundp 'doom-modeline-enable-word-count)
+  (setq doom-modeline-enable-word-count nil))
 
 ;; Remove window manager decorations
 (add-to-list 'default-frame-alist '(undecorated . t))
@@ -20,22 +67,14 @@
   (select-frame-set-input-focus (or frame (selected-frame))))
 
 (after! treemacs
-  ;; Follow active buffer in Treemacs
+  ;; Follow active buffer in Treemacs, but don't refresh the tree on every
+  ;; single buffer switch.
+  (setq treemacs-file-follow-delay 0.5)
   (treemacs-follow-mode 1))
 
 (use-package! rainbow-delimiters :commands rainbow-delimiters-mode)
 (use-package! rainbow-mode :commands rainbow-mode)
 (use-package! symbol-overlay :commands symbol-overlay-mode)
 
-(map! :leader
-      (:prefix "t"
-       :desc "Rainbow delimiters" "R" #'rainbow-delimiters-mode
-       :desc "Rainbow hex colors" "h" #'rainbow-mode
-       :desc "Symbol overlay"     "o" #'symbol-overlay-mode))
-
 (after! writeroom-mode
   (remove-hook 'writeroom-local-effects #'focus-mode))
-
-(map! :leader
-      (:prefix-map ("t" . "toggle")
-       :desc "Dim blocks" "n" #'focus-mode))

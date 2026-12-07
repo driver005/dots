@@ -101,6 +101,22 @@ if ! fc-list 2>/dev/null | grep -qi "Symbols Nerd Font Mono"; then
   fi
 fi
 
+# ttf-symbola: Doom's fallback font for symbols no other font covers. Its
+# doctor warns that a missing fallback can cause massive redisplay slowdowns
+# (visible as cursor freezes/glitches) whenever an uncommon glyph appears.
+# Available in Arch's AUR/chaotic-aur; skip cleanly if the repo has it not.
+if ! fc-list 2>/dev/null | grep -qi "Symbola"; then
+  if [ "$PM" = pacman ]; then
+    echo "==> ttf-symbola (Unicode fallback font)"
+    if ! $PKG_INSTALL ttf-symbola; then
+      echo "  ttf-symbola not available; install from AUR/chaotic-aur manually."
+    fi
+    fc-cache -f &>/dev/null || true
+  else
+    echo "No Symbola font found; install a fonts-symbola package if available."
+  fi
+fi
+
 # poppler(-glib): backs :emacs dired's PDF preview (pdftoppm/pdftocairo,
 # from `poppler') and :tools pdf's epdfinfo build (needs poppler-glib
 # headers). Debian splits the dev headers into their own -dev package.
@@ -177,20 +193,6 @@ if [ "$PM" = pacman ] && ! command_exists terraform-lsp; then
   fi
 elif [ "$PM" = apt ] && ! command_exists terraform-lsp; then
   echo "Skipping terraform-lsp: no apt package, see https://github.com/juliosueiras/terraform-lsp"
-fi
-
-# emacs-lsp-booster: backs :tools lsp's +booster flag (JSON->bytecode speedup
-# for eglot). AUR-only. If you ever edit over TRAMP, this also needs to be
-# installed on the remote host, which this script can't do for you.
-if [ "$PM" = pacman ] && ! command_exists emacs-lsp-booster; then
-  if command_exists yay; then
-    echo "==> emacs-lsp-booster (AUR, via yay) (:tools lsp +booster)"
-    yay -S --needed --noconfirm emacs-lsp-booster
-  else
-    echo "Skipping emacs-lsp-booster: no yay found, and it's AUR-only on Arch. Install manually."
-  fi
-elif [ "$PM" = apt ] && ! command_exists emacs-lsp-booster; then
-  echo "Skipping emacs-lsp-booster: no apt package, see https://github.com/blahgeek/emacs-lsp-booster"
 fi
 
 # rassumfrassum: multi-server proxy for eglot (e.g. ty + ruff for Python,

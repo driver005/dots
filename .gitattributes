@@ -8,4 +8,3 @@
 nvim/**/*.lua     text eol=lf
 alacritty/*.toml  text eol=lf
 starship/*.toml   text eol=lf
-helix/*.toml      text eol=lf

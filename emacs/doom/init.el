@@ -1,10 +1,6 @@
 ;;; $DOOMDIR/init.el -*- lexical-binding: t; -*-
 
-(when (display-graphic-p)
-  (let ((shell-path (shell-command-to-string "$SHELL -lc 'printf %s \"$PATH\"'")))
-    (unless (string-empty-p shell-path)
-      (setenv "PATH" shell-path)
-      (setq exec-path (split-string shell-path path-separator)))))
+;; PATH is imported from the login shell asynchronously in +async.el.
 
 (setq doom-module-load-path
       (list (expand-file-name "plugin/ai" doom-user-dir)
@@ -83,7 +79,7 @@
 
        :checkers
        (syntax +icons)     ; tasing you for every semicolon you forget
-       (spell +flyspell +enchant +everywhere) ; tasing you for misspelling mispelling
+       (spell +flyspell +enchant +everywhere) ; spelling back on, toned down below
        grammar           ; tasing grammar mistake every you make
 
        :tools
@@ -97,14 +93,12 @@
        ;;ein               ; tame Jupyter notebooks with emacs
        ;;(eval +overlay)     ; run code, run (also, repls)
        (lookup +dictionary +offline) ; navigate your code and its documentation
-       llm               ; when I said you needed friends, I didn't mean...
-       (lsp +booster) ; M-x vscode
+       (lsp +eglot) ; built-in eglot: lighter than lsp-mode, works with +langs
        (magit +forge)    ; a git porcelain for Emacs
        ;;make              ; run make tasks from Emacs
        ;;(pass +auth)      ; password manager for nerds
        pdf               ; pdf enhancements
        ;;(terraform +lsp)  ; infrastructure as code
-       ;;tmux              ; an API for interacting with tmux
        tree-sitter       ; syntax and parsing, sitting in a tree...
        ;;upload            ; map local to remote projects via ssh/ftp
 
@@ -135,7 +129,5 @@
        ;; PRIVATE AI MODULES
        ai/agent
        ai/agent-shell-dashboard
-       ai/gptel
-       ai/tabby
-       ai/octocode)
+       ai/tabby)
 

@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Installs the core CLI tools with winget, then links the repo configs into
-    the locations the Windows builds of Neovim, Helix, Nushell, Alacritty and
+    the locations the Windows builds of Neovim, Nushell, Alacritty and
     PowerShell expect. Directory links are junctions, file links are hardlinks,
     so edits in the repo are live and no admin rights or Developer Mode are
     required. Falls back to copying when a link cannot be created.
@@ -251,7 +251,6 @@ if (-not $NoPackages) {
         @{ Id = 'junegunn.fzf'; Name = 'fzf' },
         @{ Id = 'ajeetdsouza.zoxide'; Name = 'zoxide' },
         @{ Id = 'Microsoft.WindowsTerminal'; Name = 'Windows Terminal'; Optional = $true },
-        @{ Id = 'Helix.Helix'; Name = 'Helix'; Optional = $true },
         @{ Id = 'Alacritty.Alacritty'; Name = 'Alacritty'; Optional = $true },
         @{ Id = 'LLVM.LLVM'; Name = 'LLVM/clangd'; Optional = $true },
         @{ Id = 'charmbracelet.glow'; Name = 'glow'; Optional = $true },
@@ -290,10 +289,6 @@ Set-DotLink -Source (Join-Path $RepoRoot 'starship') `
 # the standard %LOCALAPPDATA%\nvim-data, outside the repo.
 Set-DotLink -Source (Join-Path $RepoRoot 'nvim') `
     -Target (Join-Path $localAppData 'nvim') -Directory
-
-# Helix reads %APPDATA%\helix.
-Set-DotLink -Source (Join-Path $RepoRoot 'helix') `
-    -Target (Join-Path $appData 'helix') -Directory
 
 # Alacritty reads %APPDATA%\alacritty\alacritty.toml.
 Set-DotLink -Source (Join-Path $RepoRoot 'alacritty') `
@@ -348,6 +343,6 @@ Open a new terminal tab, then verify:
   starship --version
   nvim          # then :checkhealth
 
-Linux-only pieces (tmux, kitty, systemd services, hibernation) are not
+Linux-only pieces (kitty, systemd services, hibernation) are not
 installed here. Use WSL2 for those; see windows/README.md.
 '@ -ForegroundColor Green

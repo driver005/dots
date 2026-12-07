@@ -11,10 +11,19 @@
 ;; that ever finished in time through that path. Dropped entirely in favor
 ;; of this, tabby.el's own native connection, for the same responsiveness
 ;; the ghost text always had.
+;; Keep Tabby out of huge buffers: its capf/overlay pipeline is useful in
+;; normal code buffers, but on very large files the per-idle request and
+;; candidate merge add visible redisplay work.
+(defun +tabby-small-buffer-p ()
+  (< (buffer-size) (* 256 1024)))
+
 (use-package! tabby
   :hook (prog-mode . tabby-mode)
   :init
-  (setq tabby-enable-predicates '(evil-insert-state-p)
+  (setq tabby-enable-predicates '(evil-insert-state-p +tabby-small-buffer-p)
+        ;; Slightly less aggressive than the default 0.2s: enough to feel
+        ;; live, less overlap with typing/corfu redisplay.
+        tabby-idle-delay 0.35
         ;; `tabby--post-command' dismisses the current suggestion and
         ;; schedules a fresh one on ANY command that isn't tabby-prefixed,
         ;; self-insert, or in this list. corfu's own navigation/interaction
@@ -250,6 +259,7 @@ lsp-mode doesn't respect hook depth - see its comment)."
     result))
 
 (advice-add #'lsp-completion-at-point :filter-return #'+tabby-merge-into-lsp-capf)
+(advice-add #'eglot-completion-at-point :filter-return #'+tabby-merge-into-lsp-capf)
 
 ;; `tabby--overlay-show-completion' is where tabby actually renders a NEW
 ;; suggestion once the async agent response comes back - as opposed to
@@ -494,5 +504,4 @@ already present) and restarts tabbyml.service to pick it up."
 
 ;; One binding, not a prefix-map: every action (reindex, log, web UI, index
 ;; project, completion toggle/trigger) lives in `tabby-menu' (menu.el)
-;; instead, so there's only one key to remember.
-;; (map! :leader :desc "Tabby menu" "o y" #'tabby-menu)
+;; instead, so there's only one key to remember: `SPC T' (see +keys.el).

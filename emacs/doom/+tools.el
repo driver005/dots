@@ -1,10 +1,20 @@
 ;;; +tools.el -*- lexical-binding: t; -*-
 
-;; Inherit shell $PATH for compilers/LSPs
-(use-package! exec-path-from-shell
-  :when (memq window-system '(mac ns x pgtk))
-  :init
-  (exec-path-from-shell-initialize))
+;; Login-shell PATH is imported asynchronously in +async.el.
+
+;; $HOME is itself a git repo here (there is a ~/.git), so projectile
+;; otherwise treats every file under home as part of one giant project and
+;; scans the whole home directory. Refuse the home root; real projects under
+;; it still resolve normally.
+(defun +projectile-root-ignore-home-a (orig-fn &rest args)
+  (let ((root (apply orig-fn args)))
+    (unless (and root
+                 (not (file-remote-p root))
+                 (file-equal-p root (expand-file-name "~")))
+      root)))
+
+(after! projectile
+  (advice-add #'projectile-project-root :around #'+projectile-root-ignore-home-a))
 
 ;; Warn when visiting files with no major mode
 (defun +warn-unsupported-filetype-h ()
@@ -35,10 +45,6 @@
   (magit-gptcommit-mode 1)
   (magit-gptcommit-status-buffer-setup)
   (map! :map git-commit-mode-map "C-c C-g" #'magit-gptcommit-commit-accept)
-  (map! :leader
-        (:prefix "g c"
-         :desc "AI commit" "g" #'magit-gptcommit-generate
-         :desc "Accept AI commit" "a" #'magit-gptcommit-commit-accept))
   (add-hook 'git-commit-setup-hook #'magit-gptcommit-commit-accept))
 
 ;; Debug Adapter Protocol for Emacs
@@ -48,23 +54,6 @@
   (add-hook 'kill-emacs-hook #'dape-breakpoint-save)
   (add-hook 'after-init-hook #'dape-breakpoint-load)
   (dape-breakpoint-global-mode 1))
-
-(map! :leader
-      (:prefix ("d" . "debug")
-       :desc "Start/attach"        "d" #'dape
-       :desc "Restart"             "r" #'dape-restart
-       :desc "Continue"            "c" #'dape-continue
-       :desc "Next (step over)"    "n" #'dape-next
-       :desc "Step in"             "i" #'dape-step-in
-       :desc "Step out"            "o" #'dape-step-out
-       :desc "Pause"               "p" #'dape-pause
-       :desc "Disconnect (quit)"   "q" #'dape-disconnect
-       :desc "Eval at point"       "e" #'dape-evaluate-expression
-       :desc "Toggle breakpoint"   "b" #'dape-breakpoint-toggle
-       :desc "Breakpoint remove all" "B" #'dape-breakpoint-remove-all
-       :desc "Expr breakpoint"     "E" #'dape-breakpoint-expression
-       :desc "Restart last"        "l" #'dape-last
-       :desc "Info"                "I" #'dape-info))
 
 ;; Show dotfiles by default in Dired
 (after! dired

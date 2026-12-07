@@ -11,7 +11,7 @@
 # (Claude has no embeddings API at all; Tabby has no Gemini support).
 #
 # No [model.chat.*] section deliberately - Tabby's own chat/Answer-Engine
-# isn't used here; chat goes through agent-shell/gptel instead, which are
+# isn't used here; chat goes through agent-shell instead, which is
 # unrelated to Tabby's model registry.
 #
 # Docs: https://tabby.tabbyml.com/docs/administration/config-toml/

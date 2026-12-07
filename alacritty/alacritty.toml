@@ -88,7 +88,6 @@ mouse = "Middle"
 semantic_escape_chars = ",│`|:\"' ()[]{}<>"
 
 [terminal.shell]
-#program = "tmux"
 # Resolve through PATH so the same config works on Linux and Windows.
 program = "nu"
 

@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Keep every editor/plugin manager in this repo current: LazyVim (nvim),
-# Helix treesitter grammars, and Chemacs2/Doom/Spacemacs. tmux (TPM) is
-# deliberately skipped here.
+# Keep every editor/plugin manager in this repo current: LazyVim (nvim) and
+# Doom Emacs.
 # Idempotent, safe to re-run. Wired into a pacman hook (see
 # dotfiles-update.hook) so it fires automatically on garuda-update (and any
 # manual pacman -Syu - garuda-update is just a wrapper around pacman, there's
@@ -30,14 +29,8 @@ if command_exists nvim; then
   nvim --headless "+Lazy! sync" +qa
 fi
 
-if command_exists hx; then
-  echo "==> Helix treesitter grammars"
-  hx --grammar fetch
-  hx --grammar build
-fi
-
 DOTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [ -x "$DOTS_DIR/emacs/emacs-update.sh" ]; then
-  echo "==> Emacs (Chemacs2 / Doom / Spacemacs)"
+  echo "==> Emacs (Doom)"
   "$DOTS_DIR/emacs/emacs-update.sh"
 fi

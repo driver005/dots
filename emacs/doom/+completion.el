@@ -6,6 +6,14 @@
   ;; Preselect the first option
   (setq corfu-preselect 'first))
 
+;; Completion is deliberately less trigger-happy: every popup merges LSP,
+;; dabbrev and Tabby candidates, so a 2-char/0.24s trigger is a lot of
+;; redisplay work while typing. Three chars and a slightly longer delay cut
+;; that without disabling as-you-type completion.
+(after! corfu-auto
+  (setq corfu-auto-delay 0.35
+        corfu-auto-prefix 3))
+
 (defface +corfu-preview-face
   '((t :inherit shadow))
   "Face for corfu's ghost-text preview overlay, distinct from real text.")

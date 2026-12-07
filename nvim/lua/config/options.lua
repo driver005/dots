@@ -23,7 +23,7 @@ vim.opt.history = 1000
 
 -- Load API keys / secrets from ~/.bashrc.secrets into the environment so
 -- plugins that read env vars (minuet/Codestral, etc.) work no matter how
--- nvim was launched (kitty, tmux dev session, bash -c ...).
+-- nvim was launched (kitty, bash -c ...).
 do
   local secrets = vim.fn.expand("~/.bashrc.secrets")
   if vim.fn.filereadable(secrets) == 1 then

@@ -43,7 +43,7 @@ pwsh -ExecutionPolicy Bypass -File .\setup.ps1
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-See `windows/README.md` for flags and the list of Linux-only pieces. For full parity (tmux, kitty, systemd services, hibernation), use WSL2 and run `./setup.sh` inside it.
+See `windows/README.md` for flags and the list of Linux-only pieces. For full parity (kitty, systemd services, hibernation), use WSL2 and run `./setup.sh` inside it.
 
 # Power Management & Safe Hibernation
 

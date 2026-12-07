@@ -8,7 +8,7 @@
 #
 # Idempotent: safe to re-run. Backs up a pre-existing real file instead of
 # clobbering it, matching the config-symlink pattern setup.sh already uses
-# elsewhere (~/.config/doom, ~/.config/spacemacs, starship.toml).
+# elsewhere (~/.config/doom, starship.toml).
 set -euo pipefail
 
 DOTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

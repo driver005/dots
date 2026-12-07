@@ -8,7 +8,7 @@
 -- extra plugin.
 local function preview_split()
   if vim.fn.executable("glow") == 0 then
-    vim.notify("glow not found on PATH -- install it: sudo pacman -S glow", vim.log.levels.ERROR)
+    vim.notify("glow not found on PATH -- install it: pacman -S glow / winget install charmbracelet.glow", vim.log.levels.ERROR)
     return
   end
   vim.cmd("vsplit")
@@ -23,6 +23,8 @@ return {
     -- keymap -- no dependency on that plugin's own functionality.
     "iamcco/markdown-preview.nvim",
     keys = {
+      -- LazyVim's browser preview key, removed: <leader>fo opens any file now.
+      { "<leader>cp", false, ft = "markdown" },
       { "<leader>cP", preview_split, ft = "markdown", desc = "Markdown Preview (split)" },
     },
   },

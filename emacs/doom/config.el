@@ -3,6 +3,8 @@
 ;; Core extensions
 ;; Garbage collector and Emacs core speed tuning
 (load! "+perf")
+;; Non-blocking external processes, PATH import, dired mutations
+(load! "+async")
 ;; Themes, visual tweaks, and window decorations
 (load! "+ui")
 ;; Evil tricks, text manipulation, and core editing
@@ -23,8 +25,8 @@
 (load! "+langs")
 
 ;; Private AI Modules
-;; GPTel configuration
-(load! "plugin/ai/gptel/config")
+;; Ellama chat
+(load! "plugin/ai/ellama/config")
 ;; Agent configuration
 (load! "plugin/ai/agent/config")
 ;; Tabby code completion
@@ -35,5 +37,6 @@
 (load! "plugin/ai/tabby/menu")
 ;; Tabby NES integration
 (load! "plugin/ai/tabby/nes")
-;; Octocode integration
-(load! "plugin/ai/octocode/config")
+
+;; Custom flat keys / additions to Doom's menus
+(load! "+keys")

@@ -9,9 +9,7 @@ return {
     vim.fn.system({ "bash", "./kitty/install-kittens.bash" })
   end,
   keys = {
-    -- A-hjkl: nvim <-> tmux pane nav (replaces vim-tmux-navigator, which
-    -- caused a cursor-jump-on-scroll redraw glitch inside tmux). smart-splits
-    -- falls through to tmux at the nvim edge natively.
+    -- A-hjkl: seamless nvim window navigation.
     {
       "<A-h>",
       function()

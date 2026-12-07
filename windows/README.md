@@ -2,8 +2,8 @@
 
 Two supported paths:
 
-1. **Native Windows** — Neovim, Helix, Nushell, Starship, Alacritty, Windows Terminal, fzf/rg/fd/zoxide.
-2. **WSL2** — full Linux parity, including tmux, kitty, systemd services and the hibernation setup.
+1. **Native Windows** — Neovim, Nushell, Starship, Alacritty, Windows Terminal, fzf/rg/fd/zoxide.
+2. **WSL2** — full Linux parity, including kitty, systemd services and the hibernation setup.
 
 ## Native Windows
 
@@ -21,8 +21,8 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 
 The script:
 
-- installs core tools with `winget` (Git, PowerShell 7, Neovim, Nushell, Starship, ripgrep, fd, fzf, zoxide; optional Windows Terminal, Helix, Alacritty, LLVM/clangd, glow, FiraCode Nerd Font),
-- links `nvim`, `helix`, `alacritty`, `starship` and the Nushell configs into the paths the Windows builds expect,
+- installs core tools with `winget` (Git, PowerShell 7, Neovim, Nushell, Starship, ripgrep, fd, fzf, zoxide; optional Windows Terminal, Alacritty, LLVM/clangd, glow, FiraCode Nerd Font),
+- links `nvim`, `alacritty`, `starship` and the Nushell configs into the paths the Windows builds expect,
 - links `windows/profile.ps1` to `$PROFILE.CurrentUserAllHosts`,
 - adds a Catppuccin scheme plus `Nushell (dots)` and `PowerShell 7 (dots)` profiles to Windows Terminal,
 - sets `DOTFILES`, `EDITOR`, `VISUAL`, `STARSHIP_CONFIG`, `NOTES_DIR`.
@@ -46,15 +46,14 @@ If winget does not have the Nerd Font package:
 
 ### What works natively
 
-- Neovim/LazyVim, Helix, Nushell, Starship, Alacritty, Windows Terminal.
+- Neovim/LazyVim, Nushell, Starship, Alacritty, Windows Terminal.
 - fzf, ripgrep, fd, zoxide, git.
 - The AI plugins that are installed on PATH (CodeCompanion, MCPHub). Tabby is skipped because its service manager is systemd.
 
 ### What is Linux-only
 
-- `tmux` (use Windows Terminal panes, or WSL2 + tmux).
 - `kitty` (not available on Windows; use Windows Terminal or Alacritty).
-- systemd services: Tabby, OmniRoute, octocode.
+- systemd services: Tabby.
 - `hypernation/` (NVIDIA/ZRAM/Btrfs hibernation).
 - pacman update hook.
 
@@ -74,7 +73,7 @@ cd ~/dots
 ./setup.sh
 ```
 
-Then add a WSL profile in Windows Terminal (Settings → Add a new profile → Ubuntu). The native setup still gives you the same Neovim/Helix/Nushell configs on the Windows side; WSL gives the Linux-only services.
+Then add a WSL profile in Windows Terminal (Settings → Add a new profile → Ubuntu). The native setup still gives you the same Neovim/Nushell configs on the Windows side; WSL gives the Linux-only services.
 
 ## Line endings
 
