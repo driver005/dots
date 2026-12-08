@@ -105,6 +105,24 @@ if (-not (Test-Path -LiteralPath $DoomModules)) {
     if ($LASTEXITCODE -ne 0) { throw 'Failed to clone Doom modules.' }
 }
 
+# PowerShell does not resolve bare names to .ps1 files on PATH, and cmd.exe
+# cannot run .ps1 at all. Ship .cmd shims so `doom` and `dm` work everywhere.
+$ShimDir = Join-Path $HOME '.local\bin'
+New-Item -ItemType Directory -Force -Path $ShimDir | Out-Null
+$doomPs1 = Join-Path $DoomCore 'bin\doom.ps1'
+$doomShim = @"
+@echo off
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$doomPs1" %*
+"@
+Set-Content -Path (Join-Path $ShimDir 'doom.cmd') -Value $doomShim -Encoding ASCII
+
+$dmShim = @"
+@echo off
+emacsclient -c -a "" %*
+"@
+Set-Content -Path (Join-Path $ShimDir 'dm.cmd') -Value $dmShim -Encoding ASCII
+Add-ToUserPath $ShimDir
+
 Write-Step "Linking config: $DoomConfig -> $RepoRoot\emacs\doom"
 $source = Join-Path $RepoRoot 'emacs\doom'
 if (Test-Path -LiteralPath $DoomConfig) {
