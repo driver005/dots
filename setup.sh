@@ -35,6 +35,8 @@ INSTALL_TABBY=false
 ask_yes_no "Install Tabby (self-hosted AI completion + repo index, Doom-only)?" && INSTALL_TABBY=true
 INSTALL_STRIX=false
 ask_yes_no "Install Strix (autonomous AI penetration testing tool)?" && INSTALL_STRIX=true
+INSTALL_OPENCODE=false
+ask_yes_no "Install OpenCode (AI coding agent CLI)?" && INSTALL_OPENCODE=true
 INSTALL_SKILLS=false
 ask_yes_no "Install global agent skills (Caveman, Superpowers, book-to-skill, ADHD, no-ai-slop)?" && INSTALL_SKILLS=true
 INSTALL_2K_TOOLS=false
@@ -182,6 +184,11 @@ fi
 if [ "$INSTALL_STRIX" = true ]; then
     # Install Strix (autonomous AI penetration testing tool)
     ./scripts/strix-install.sh
+fi
+
+if [ "$INSTALL_OPENCODE" = true ]; then
+    # Install OpenCode v2 and symlink it into ~/.local/bin
+    ./scripts/opencode-install.sh
 fi
 
 if [ "$INSTALL_SKILLS" = true ]; then
