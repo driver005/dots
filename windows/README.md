@@ -24,6 +24,7 @@ The script:
 - installs core tools with `winget` (Git, PowerShell 7, Neovim, Emacs, Nushell, Starship, ripgrep, fd, fzf, zoxide; optional Windows Terminal, LLVM/clangd, glow, FiraCode Nerd Font),
 - links `nvim`, `starship`, the Nushell configs and the Doom config (`%APPDATA%\doom`) into the paths the Windows builds expect,
 - installs Doom core into `~\.emacs.doom.d` and runs `doom sync` (`-SkipEmacs` opts out),
+- adds Defender exclusions for `nvim.exe` and `emacs.exe` (paths + processes) and unblocks both binaries; needs an admin shell (`-SkipDefenderExclusions` opts out),
 - links `windows/profile.ps1` to `$PROFILE.CurrentUserAllHosts`,
 - adds a Catppuccin scheme plus `Nushell (dots)` and `PowerShell 7 (dots)` profiles to Windows Terminal,
 - sets `DOTFILES`, `EDITOR`, `VISUAL`, `STARSHIP_CONFIG`, `NOTES_DIR`.
@@ -38,6 +39,7 @@ Useful flags:
 .\windows\setup.ps1 -CopyConfigs    # copy instead of link
 .\windows\setup.ps1 -SyncPlugins    # headless LazyVim sync
 .\windows\setup.ps1 -SkipEmacs      # skip Emacs/Doom install
+.\windows\setup.ps1 -SkipDefenderExclusions  # leave Defender alone
 ```
 
 Removing software again (prompts first, `-All` removes this repo's packages):

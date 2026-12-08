@@ -25,6 +25,9 @@
 .PARAMETER SkipEmacs
     Do not install Doom Emacs or link the Doom config.
 
+.PARAMETER SkipDefenderExclusions
+    Do not add Windows Defender exclusions or unblock the Neovim/Emacs binaries.
+
 .EXAMPLE
     pwsh -ExecutionPolicy Bypass -File .\windows\setup.ps1
 
@@ -37,7 +40,8 @@ param(
     [switch]$SkipTerminal,
     [switch]$CopyConfigs,
     [switch]$SyncPlugins,
-    [switch]$SkipEmacs
+    [switch]$SkipEmacs,
+    [switch]$SkipDefenderExclusions
 )
 
 $ErrorActionPreference = 'Stop'
@@ -52,6 +56,82 @@ function Write-Step {
 function Test-Command {
     param([string]$Name)
     return [bool](Get-Command $Name -ErrorAction SilentlyContinue)
+}
+
+function Test-Admin {
+    $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+    return ([Security.Principal.WindowsPrincipal]$id).IsInRole(
+        [Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+function Find-EmacsExe {
+    $cmd = Get-Command emacs.exe -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $roots = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, (Join-Path $env:LOCALAPPDATA 'Programs'))
+    foreach ($root in $roots) {
+        if (-not $root -or -not (Test-Path -LiteralPath $root)) { continue }
+        $hit = Get-ChildItem -LiteralPath $root -Directory -Filter 'Emacs*' -ErrorAction SilentlyContinue |
+            ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Recurse -Depth 1 -Filter 'emacs.exe' -ErrorAction SilentlyContinue } |
+            Select-Object -First 1
+        if ($hit) { return $hit.FullName }
+    }
+    return $null
+}
+
+function Add-DefenderExclusions {
+    param([string[]]$Paths)
+
+    if (-not (Test-Command 'Add-MpPreference')) {
+        Write-Host '   Defender cmdlets not available; skipping.'
+        return
+    }
+    if (-not (Test-Admin)) {
+        Write-Warning '   Not elevated: Defender exclusions need an administrator shell. Re-run as admin to apply.'
+        return
+    }
+    foreach ($path in $Paths) {
+        if (-not $path -or -not (Test-Path -LiteralPath $path)) { continue }
+        try {
+            Add-MpPreference -ExclusionPath $path -ErrorAction Stop
+            Write-Host "   excluded path: $path"
+        }
+        catch {
+            Write-Warning "   could not exclude $path : $($_.Exception.Message)"
+        }
+    }
+    foreach ($process in 'emacs.exe', 'nvim.exe') {
+        try {
+            Add-MpPreference -ExclusionProcess $process -ErrorAction Stop
+            Write-Host "   excluded process: $process"
+        }
+        catch {
+            Write-Warning "   could not exclude process $process : $($_.Exception.Message)"
+        }
+    }
+}
+
+function Unblock-Binaries {
+    param([string[]]$Paths)
+    foreach ($path in $Paths) {
+        if ($path -and (Test-Path -LiteralPath $path)) {
+            try { Unblock-File -LiteralPath $path -ErrorAction Stop } catch { }
+        }
+    }
+}
+
+function Show-SmartAppControlStatus {
+    $key = 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy'
+    try {
+        $state = (Get-ItemProperty -Path $key -Name VerifiedAndReputablePolicyState -ErrorAction Stop).VerifiedAndReputablePolicyState
+    }
+    catch {
+        return
+    }
+    switch ($state) {
+        1 { Write-Warning 'Smart App Control is ON. Defender exclusions do NOT bypass it; only signed apps or turning it off will.' }
+        2 { Write-Host '   Smart App Control: evaluation mode' }
+        default { Write-Host '   Smart App Control: off' }
+    }
 }
 
 function Install-DotPackage {
@@ -322,6 +402,26 @@ New-Item -ItemType Directory -Force -Path (Join-Path $HomeDir 'notes') | Out-Nul
 if (-not $SkipEmacs) {
     Write-Step 'Installing Doom Emacs'
     & (Join-Path $PSScriptRoot 'emacs-install.ps1')
+}
+
+if (-not $SkipDefenderExclusions) {
+    Write-Step 'Defender exclusions for Neovim and Emacs'
+    Show-SmartAppControlStatus
+    $nvimExe = $null
+    $nvimCmd = Get-Command nvim.exe -ErrorAction SilentlyContinue
+    if ($nvimCmd) { $nvimExe = $nvimCmd.Source }
+    $emacsExe = Find-EmacsExe
+    Unblock-Binaries @($nvimExe, $emacsExe)
+
+    $excludePaths = @()
+    if ($nvimExe) { $excludePaths += (Split-Path -Parent $nvimExe) }
+    if ($emacsExe) { $excludePaths += (Split-Path -Parent $emacsExe) }
+    if ($excludePaths.Count -eq 0) {
+        Write-Warning 'Neovim/Emacs not found; nothing to exclude.'
+    }
+    else {
+        Add-DefenderExclusions -Paths $excludePaths
+    }
 }
 
 if (-not $SkipTerminal) {
