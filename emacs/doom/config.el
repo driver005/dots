@@ -7,7 +7,7 @@
 (load! "+async")
 ;; Themes, visual tweaks, and window decorations
 (load! "+ui")
-;; Evil tricks, text manipulation, and core editing
+;; Text manipulation, save key, regexp replace
 (load! "+editor")
 ;; Boolean and number toggling
 (load! "+toggle")
@@ -21,9 +21,7 @@
 ;; Full Meow modal editing
 (load! "+meow")
 
-;; Keybindings & Languages
-;; Custom keybinding descriptions and overrides
-(load! "+which-key")
+;; Languages
 ;; Language-specific server configurations
 (load! "+langs")
 
