@@ -45,6 +45,36 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 
 See `windows/README.md` for flags and the list of Linux-only pieces. For full parity (kitty, systemd services, hibernation), use WSL2 and run `./setup.sh` inside it.
 
+# Removing software
+
+Both installers ship a matching uninstaller. It asks first whether to remove
+specific packages or everything this repo installed, prints the exact list, and
+only proceeds after confirmation. Dotfiles and configs are left alone.
+
+Linux:
+
+```bash
+./scripts/remove-software.sh              # prompt: specific / all / list
+./scripts/remove-software.sh alacritty    # remove named packages
+./scripts/remove-software.sh --all        # repo's optional package set
+./scripts/remove-software.sh --list       # what is installed
+./scripts/remove-software.sh --dry-run --all
+```
+
+Windows:
+
+```powershell
+pwsh -File .\windows\remove-software.ps1          # prompt
+pwsh -File .\windows\remove-software.ps1 -Package Alacritty
+pwsh -File .\windows\remove-software.ps1 -All
+pwsh -File .\windows\remove-software.ps1 -List
+pwsh -File .\windows\remove-software.ps1 -All -DryRun
+```
+
+`--all`/`-All` skips bootstrap tools (`git`, `curl`, `zsh`, `stow`,
+`base-devel`/`build-essential`, Git for Windows, PowerShell) so the machine
+stays usable. Emacs/Doom config and user dotfiles are never deleted.
+
 # Power Management & Safe Hibernation
 
 To configure safe NVIDIA hibernation, ZRAM offloading, and Btrfs sync hooks:

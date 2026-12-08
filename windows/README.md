@@ -40,6 +40,14 @@ Useful flags:
 .\windows\setup.ps1 -SkipEmacs      # skip Emacs/Doom install
 ```
 
+Removing software again (prompts first, `-All` removes this repo's packages):
+
+```powershell
+.\windows\remove-software.ps1
+.\windows\remove-software.ps1 -Package Alacritty
+.\windows\remove-software.ps1 -All -DryRun
+```
+
 ### Install the font manually
 
 If winget does not have the Nerd Font package:
