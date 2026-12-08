@@ -1,6 +1,6 @@
 return {
   "mrjones2014/smart-splits.nvim",
-  -- Kitty integration is Unix-only; Windows Terminal/Alacritty use the
+  -- Kitty integration is Unix-only; Windows Terminal uses the
   -- plugin's normal window keymaps, so skip the installer there.
   build = function()
     if vim.fn.has("win32") == 1 then

@@ -6,5 +6,4 @@
 *.sh              text eol=lf
 *.nu              text eol=lf
 nvim/**/*.lua     text eol=lf
-alacritty/*.toml  text eol=lf
 starship/*.toml   text eol=lf

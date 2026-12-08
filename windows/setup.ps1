@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Installs the core CLI tools with winget, then links the repo configs into
-    the locations the Windows builds of Neovim, Nushell, Alacritty and
+    the locations the Windows builds of Neovim, Nushell and
     PowerShell expect. Directory links are junctions, file links are hardlinks,
     so edits in the repo are live and no admin rights or Developer Mode are
     required. Falls back to copying when a link cannot be created.
@@ -251,7 +251,6 @@ if (-not $NoPackages) {
         @{ Id = 'junegunn.fzf'; Name = 'fzf' },
         @{ Id = 'ajeetdsouza.zoxide'; Name = 'zoxide' },
         @{ Id = 'Microsoft.WindowsTerminal'; Name = 'Windows Terminal'; Optional = $true },
-        @{ Id = 'Alacritty.Alacritty'; Name = 'Alacritty'; Optional = $true },
         @{ Id = 'LLVM.LLVM'; Name = 'LLVM/clangd'; Optional = $true },
         @{ Id = 'charmbracelet.glow'; Name = 'glow'; Optional = $true },
         @{ Id = 'OpenJS.NodeJS.LTS'; Name = 'Node.js LTS'; Optional = $true },
@@ -289,10 +288,6 @@ Set-DotLink -Source (Join-Path $RepoRoot 'starship') `
 # the standard %LOCALAPPDATA%\nvim-data, outside the repo.
 Set-DotLink -Source (Join-Path $RepoRoot 'nvim') `
     -Target (Join-Path $localAppData 'nvim') -Directory
-
-# Alacritty reads %APPDATA%\alacritty\alacritty.toml.
-Set-DotLink -Source (Join-Path $RepoRoot 'alacritty') `
-    -Target (Join-Path $appData 'alacritty') -Directory
 
 # Nushell writes history/plugin state into %APPDATA%\nushell, so link the two
 # config files instead of the whole directory to keep runtime files out of git.
