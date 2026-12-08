@@ -66,11 +66,31 @@
 (defun +wayland-focus-frame-h (&optional frame)
   (select-frame-set-input-focus (or frame (selected-frame))))
 
+;; Treemacs: open/focus/close from one key.
+(defun +treemacs-toggle-or-select ()
+  "Open Treemacs, focus it if visible, or close it if already selected."
+  (interactive)
+  (let ((win (and (fboundp 'treemacs-get-local-window)
+                  (treemacs-get-local-window))))
+    (cond
+     ((and win (eq (selected-window) win))
+      (delete-window win))
+     (win
+      (treemacs-select-window))
+     (t
+      (+treemacs/toggle)))))
+
 (after! treemacs
-  ;; Follow active buffer in Treemacs, but don't refresh the tree on every
-  ;; single buffer switch.
   (setq treemacs-file-follow-delay 0.5)
   (treemacs-follow-mode 1))
+
+;; Opening a file should get the Treemacs sidebar out of the way.
+(defun +treemacs-close-on-find-file-h ()
+  (when-let* ((win (and (fboundp 'treemacs-get-local-window)
+                        (treemacs-get-local-window))))
+    (treemacs-quit)))
+
+(add-hook 'find-file-hook #'+treemacs-close-on-find-file-h)
 
 (use-package! rainbow-delimiters :commands rainbow-delimiters-mode)
 (use-package! rainbow-mode :commands rainbow-mode)

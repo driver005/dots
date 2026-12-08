@@ -1,47 +1,44 @@
 ;;; +keys.el -*- lexical-binding: t; -*-
 
-;; Custom bindings layered on top of Doom's stock leader menus. Loaded last
-;; so these win over module bindings, but stock menus remain intact.
+;; Keys that still matter now that SPC is the Meow keypad: Vim insert-state
+;; chords, flat non-leader bindings, and the keypad entry point itself.
+;; Doom's leader menus are retired; use M-x for the old leader-only commands.
 
-;; C-s is the only save key.
-(map! :leader "f s" nil)
+;; Vim/Neovim insert-state Ctrl keys. Doom rebinds C-a and C-e.
+(after! evil
+  (setq evil-want-C-u-delete t
+        evil-want-C-w-delete t)
+  (dolist (bind '(("C-w" . evil-delete-backward-word)
+                  ("C-u" . evil-delete-back-to-indentation)
+                  ("C-a" . evil-paste-last-insertion)
+                  ("C-e" . evil-copy-from-below)
+                  ("C-y" . evil-copy-from-above)))
+    (define-key evil-insert-state-map (kbd (car bind)) (cdr bind))))
 
-;; AI prefix.
-(map! :leader
-      (:prefix ("a" . "ai")
-       :desc "Agent shell"         "a" #'agent-shell
-       :desc "Agent dashboard"     "A" #'agent-shell-dashboard
-       :desc "Ellama chat"         "e" #'ellama-chat
-       :desc "Ellama model"        "m" #'ellama-select-model
-       :desc "Ellama improve code" "i" #'ellama-code-improve
-       :desc "Ellama summarize"    "s" #'ellama-summarize))
+;;; Space = Meow keypad --------------------------------------------------------
+;;
+;; `SPC x f' = `C-x C-f', `SPC x SPC b' = `C-x b', `SPC c c' = `C-c C-c'.
+;; Meow's keypad translates keys into Ctrl chords and falls back to the
+;; unmodified key when the Ctrl chord is undefined; a second `SPC' inside
+;; keypad means literal. Evil still owns normal/visual/motion editing, and
+;; insert state still types a space.
 
-(map! :leader
-      :desc "Ellama ask about region" "?" #'ellama-ask-about
-      :desc "Tabby menu"              "T" #'tabby-menu)
+(defun +meow-keypad ()
+  "Enter Meow's keypad without enabling any Meow editing state."
+  (interactive)
+  (require 'meow)
+  ;; Keypad normally returns to the Meow state it started from; Evil is not a
+  ;; Meow state, so pin it to nil and let Evil keep control afterwards.
+  (setq-local meow--current-state nil)
+  (setq meow-keypad-leader-dispatch "C-c")
+  (meow-keypad))
 
-;; Toggles live in Doom's existing SPC t menu.
-(map! :leader
-      (:prefix "t"
-       :desc "Rainbow delimiters" "p" #'rainbow-delimiters-mode
-       :desc "Rainbow hex colors" "h" #'rainbow-mode
-       :desc "Symbol overlay"     "o" #'symbol-overlay-mode
-       :desc "Dim blocks"         "z" #'focus-mode))
+;; Doom binds its leader in `general-override-mode-map''s per-state auxiliary
+;; keymaps at startup, after user config, so install afterwards.
+(defun +space-keypad-install ()
+  "Bind SPC to Meow keypad in Evil normal, visual and motion states."
+  (dolist (state '(normal visual motion))
+    (define-key (evil-get-auxiliary-keymap general-override-mode-map state t)
+                (kbd "SPC") #'+meow-keypad)))
 
-;; AI commit under Doom's git menu.
-(map! :leader
-      (:prefix "g"
-       :desc "AI commit"        "a" #'magit-gptcommit-generate
-       :desc "Accept AI commit" "A" #'magit-gptcommit-commit-accept))
-
-;; Custom Doom-menu additions kept on their original keys.
-(map! :leader
-      (:prefix "b"
-       :desc "Kill all" "K" #'doom/kill-all-buffers)
-      (:prefix "i"
-       :desc "File path" "F" (cmd!! #'+default/insert-file-path t)
-       :desc "Ex path"   "p" (cmd! (evil-ex "r!echo ")))
-      (:prefix "q"
-       :desc "Clear frame" "F" #'doom/kill-all-buffers)
-      (:prefix "s"
-       :desc "All buffers" "B" (cmd!! #'consult-line-multi 'all-buffers)))
+(add-hook 'doom-after-init-hook #'+space-keypad-install t)

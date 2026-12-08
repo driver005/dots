@@ -19,3 +19,6 @@
 (load! "plugin/ai/agent-shell-dashboard/packages")
 (load! "plugin/ai/ellama/packages")
 (load! "plugin/ai/tabby/packages")
+
+;; Meow keypad (Ctrl chords without modifiers); Evil stays for editing.
+(package! meow)
