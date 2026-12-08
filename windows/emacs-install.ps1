@@ -30,6 +30,21 @@ function Write-Step {
     Write-Host "`n==> $Message" -ForegroundColor Cyan
 }
 
+function Add-ToUserPath {
+    param([string]$Directory)
+    if (-not $Directory) { return }
+    $current = [Environment]::GetEnvironmentVariable('Path', 'User')
+    $parts = @()
+    if ($current) { $parts = $current -split ';' | Where-Object { $_ } }
+    if ($parts -notcontains $Directory) {
+        [Environment]::SetEnvironmentVariable('Path', (@($Directory) + $parts) -join ';', 'User')
+        Write-Host "  added to user PATH: $Directory"
+    }
+    if (($env:Path -split ';') -notcontains $Directory) {
+        $env:Path = "$Directory;$env:Path"
+    }
+}
+
 function Find-Emacs {
     $cmd = Get-Command emacs.exe -ErrorAction SilentlyContinue
     if ($cmd) { return $cmd.Source }
@@ -67,6 +82,9 @@ if (-not $emacs) {
 }
 $env:EMACS = $emacs
 Write-Host "  Emacs: $emacs"
+# The GNU Emacs installer does not reliably add its bin dir to PATH when run
+# silently through winget, which is why `emacs` is missing in new terminals.
+Add-ToUserPath (Split-Path -Parent $emacs)
 
 if (-not (Test-Path -LiteralPath $DoomCore)) {
     Write-Step "Cloning Doom core into $DoomCore"
