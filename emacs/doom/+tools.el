@@ -55,17 +55,6 @@
   (add-hook 'after-init-hook #'dape-breakpoint-load)
   (dape-breakpoint-global-mode 1))
 
-;; Keep Magit's stage/unstage keys from being shadowed by Evil's `s`.
-(after! magit
-  (evil-define-key 'normal magit-status-mode-map
-    (kbd "s") #'magit-stage-files
-    (kbd "S") #'magit-stage-modified
-    (kbd "u") #'magit-unstage-files
-    (kbd "U") #'magit-unstage-all))
-
-(after! evil-snipe
-  (add-to-list 'evil-snipe-disabled-modes 'magit-status-mode))
-
 ;; Show dotfiles by default in Dired
 (after! dired
   (setq dired-listing-switches "-algho --group-directories-first")

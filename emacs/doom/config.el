@@ -18,6 +18,9 @@
 ;; External tools (Git, Debugger, Dired, etc.)
 (load! "+tools")
 
+;; Full Meow modal editing
+(load! "+meow")
+
 ;; Keybindings & Languages
 ;; Custom keybinding descriptions and overrides
 (load! "+which-key")
@@ -38,5 +41,3 @@
 ;; Tabby NES integration
 (load! "plugin/ai/tabby/nes")
 
-;; Custom flat keys / additions to Doom's menus
-(load! "+keys")

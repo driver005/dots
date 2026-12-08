@@ -20,7 +20,7 @@
 (use-package! tabby
   :hook (prog-mode . tabby-mode)
   :init
-  (setq tabby-enable-predicates '(evil-insert-state-p +tabby-small-buffer-p)
+  (setq tabby-enable-predicates '(meow-insert-mode-p +tabby-small-buffer-p)
         ;; Slightly less aggressive than the default 0.2s: enough to feel
         ;; live, less overlap with typing/corfu redisplay.
         tabby-idle-delay 0.35
@@ -329,7 +329,7 @@ lsp-mode doesn't respect hook depth - see its comment)."
 (defun +tabby-open-corfu-on-suggestion (&rest _)
   (when (and (bound-and-true-p tabby-mode)
              (bound-and-true-p corfu-mode)
-             (evil-insert-state-p)
+             (meow-insert-mode-p)
              (tabby-current-completion)
              (not (equal (tabby-current-completion) +tabby--last-shown-suggestion)))
     (setq +tabby--last-shown-suggestion (tabby-current-completion))
