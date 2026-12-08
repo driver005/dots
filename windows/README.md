@@ -2,7 +2,7 @@
 
 Two supported paths:
 
-1. **Native Windows** — Neovim, Nushell, Starship, Windows Terminal, fzf/rg/fd/zoxide.
+1. **Native Windows** — Neovim, Emacs/Doom, Nushell, Starship, Windows Terminal, fzf/rg/fd/zoxide.
 2. **WSL2** — full Linux parity, including kitty, systemd services and the hibernation setup.
 
 ## Native Windows
@@ -21,8 +21,9 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 
 The script:
 
-- installs core tools with `winget` (Git, PowerShell 7, Neovim, Nushell, Starship, ripgrep, fd, fzf, zoxide; optional Windows Terminal, LLVM/clangd, glow, FiraCode Nerd Font),
-- links `nvim`, `starship` and the Nushell configs into the paths the Windows builds expect,
+- installs core tools with `winget` (Git, PowerShell 7, Neovim, Emacs, Nushell, Starship, ripgrep, fd, fzf, zoxide; optional Windows Terminal, LLVM/clangd, glow, FiraCode Nerd Font),
+- links `nvim`, `starship`, the Nushell configs and the Doom config (`%APPDATA%\doom`) into the paths the Windows builds expect,
+- installs Doom core into `~\.emacs.doom.d` and runs `doom sync` (`-SkipEmacs` opts out),
 - links `windows/profile.ps1` to `$PROFILE.CurrentUserAllHosts`,
 - adds a Catppuccin scheme plus `Nushell (dots)` and `PowerShell 7 (dots)` profiles to Windows Terminal,
 - sets `DOTFILES`, `EDITOR`, `VISUAL`, `STARSHIP_CONFIG`, `NOTES_DIR`.
@@ -36,6 +37,7 @@ Useful flags:
 .\windows\setup.ps1 -SkipTerminal   # leave Windows Terminal alone
 .\windows\setup.ps1 -CopyConfigs    # copy instead of link
 .\windows\setup.ps1 -SyncPlugins    # headless LazyVim sync
+.\windows\setup.ps1 -SkipEmacs      # skip Emacs/Doom install
 ```
 
 ### Install the font manually
@@ -46,7 +48,7 @@ If winget does not have the Nerd Font package:
 
 ### What works natively
 
-- Neovim/LazyVim, Nushell, Starship, Windows Terminal.
+- Neovim/LazyVim, Doom Emacs, Nushell, Starship, Windows Terminal.
 - fzf, ripgrep, fd, zoxide, git.
 - The AI plugins that are installed on PATH (CodeCompanion, MCPHub). Tabby is skipped because its service manager is systemd.
 

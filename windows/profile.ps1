@@ -9,6 +9,7 @@ $env:VISUAL = 'nvim'
 $env:STARSHIP_CONFIG = Join-Path $HOME '.config\starship.toml'
 $env:NOTES_DIR = Join-Path $HOME 'notes'
 $env:PYTHONUTF8 = '1'
+$env:DOOMDIR = Join-Path $env:APPDATA 'doom'
 $env:FZF_DEFAULT_OPTS = '--height 60% --layout=reverse --border'
 
 $localBin = Join-Path $HOME '.local\bin'
@@ -61,4 +62,11 @@ function ll {
 $secrets = Join-Path $HOME '.config\dotfiles\secrets.ps1'
 if (Test-Path -LiteralPath $secrets) {
     . $secrets
+}
+
+# --- Doom Emacs ------------------------------------------------------------
+$doomCore = Join-Path $HOME '.emacs.doom.d'
+if (Test-Path -LiteralPath $doomCore) {
+    function doom { & (Join-Path $doomCore 'bin\doom.ps1') @args }
+    function dm { emacsclient -c -a '' @args }
 }

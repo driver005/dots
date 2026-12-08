@@ -22,6 +22,9 @@
 .PARAMETER SyncPlugins
     Run LazyVim's headless plugin sync after linking.
 
+.PARAMETER SkipEmacs
+    Do not install Doom Emacs or link the Doom config.
+
 .EXAMPLE
     pwsh -ExecutionPolicy Bypass -File .\windows\setup.ps1
 
@@ -33,7 +36,8 @@ param(
     [switch]$NoPackages,
     [switch]$SkipTerminal,
     [switch]$CopyConfigs,
-    [switch]$SyncPlugins
+    [switch]$SyncPlugins,
+    [switch]$SkipEmacs
 )
 
 $ErrorActionPreference = 'Stop'
@@ -245,6 +249,7 @@ if (-not $NoPackages) {
         @{ Id = 'Microsoft.PowerShell'; Name = 'PowerShell 7' },
         @{ Id = 'Neovim.Neovim'; Name = 'Neovim' },
         @{ Id = 'Nushell.Nushell'; Name = 'Nushell' },
+        @{ Id = 'GNU.Emacs'; Name = 'Emacs' },
         @{ Id = 'Starship.Starship'; Name = 'Starship' },
         @{ Id = 'BurntSushi.ripgrep.MSVC'; Name = 'ripgrep' },
         @{ Id = 'sharkdp.fd'; Name = 'fd' },
@@ -313,6 +318,11 @@ foreach ($profileTarget in $profileTargets) {
 
 # Notes directory for tdo/NOTES_DIR.
 New-Item -ItemType Directory -Force -Path (Join-Path $HomeDir 'notes') | Out-Null
+
+if (-not $SkipEmacs) {
+    Write-Step 'Installing Doom Emacs'
+    & (Join-Path $PSScriptRoot 'emacs-install.ps1')
+}
 
 if (-not $SkipTerminal) {
     Write-Step 'Updating Windows Terminal'

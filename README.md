@@ -33,7 +33,7 @@ Linux (or WSL2):
 
 # Windows
 
-Native Windows (Neovim, Helix, Nushell, Starship, Windows Terminal):
+Native Windows (Neovim, Helix, Doom Emacs, Nushell, Starship, Windows Terminal):
 
 ```powershell
 git clone <this-repo> $HOME\dots

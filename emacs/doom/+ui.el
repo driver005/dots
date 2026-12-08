@@ -52,10 +52,11 @@
 (when (boundp 'doom-modeline-enable-word-count)
   (setq doom-modeline-enable-word-count nil))
 
-;; Remove window manager decorations
-(add-to-list 'default-frame-alist '(undecorated . t))
-;; Start fullscreen
-(add-to-list 'default-frame-alist '(fullscreen . fullboth))
+;; Remove window manager decorations and start fullscreen. These are
+;; GTK/X11-specific; Windows and macOS ignore or reject them.
+(when (eq system-type 'gnu/linux)
+  (add-to-list 'default-frame-alist '(undecorated . t))
+  (add-to-list 'default-frame-alist '(fullscreen . fullboth)))
 
 (when (memq (window-system) '(pgtk x))
   (add-hook 'server-after-make-frame-hook #'+wayland-focus-frame-h)

@@ -1,0 +1,119 @@
+#Requires -Version 5.1
+<#
+.SYNOPSIS
+    Install Doom Emacs and link this repo's Doom config on native Windows.
+
+.DESCRIPTION
+    Uses the same layout as the Linux installer: Doom core lives in
+    ~\.emacs.doom.d, the private config is linked from this repo into
+    %APPDATA%\doom, and DOOMDIR points at it. The Windows build of Emacs is
+    installed by setup.ps1 (winget id GNU.Emacs).
+
+.PARAMETER NoSync
+    Clone/link only; do not run 'doom sync'.
+
+.EXAMPLE
+    pwsh -ExecutionPolicy Bypass -File .\windows\emacs-install.ps1
+#>
+[CmdletBinding()]
+param(
+    [switch]$NoSync
+)
+
+$ErrorActionPreference = 'Stop'
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$DoomCore = Join-Path $HOME '.emacs.doom.d'
+$DoomConfig = Join-Path $env:APPDATA 'doom'
+
+function Write-Step {
+    param([string]$Message)
+    Write-Host "`n==> $Message" -ForegroundColor Cyan
+}
+
+function Find-Emacs {
+    $cmd = Get-Command emacs.exe -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+
+    # winget installs GNU Emacs under Program Files (sometimes nested one
+    # level deeper); also check per-user installs.
+    $roots = @(
+        $env:ProgramFiles,
+        ${env:ProgramFiles(x86)},
+        (Join-Path $env:LOCALAPPDATA 'Programs')
+    )
+    foreach ($root in $roots) {
+        if (-not $root -or -not (Test-Path -LiteralPath $root)) { continue }
+        $dirs = Get-ChildItem -LiteralPath $root -Directory -Filter 'Emacs*' -ErrorAction SilentlyContinue
+        foreach ($dir in $dirs) {
+            $candidates = @(
+                (Join-Path $dir.FullName 'bin\emacs.exe')
+            )
+            $candidates += Get-ChildItem -LiteralPath $dir.FullName -Directory -ErrorAction SilentlyContinue |
+                ForEach-Object { Join-Path $_.FullName 'bin\emacs.exe' }
+            foreach ($candidate in $candidates) {
+                if (Test-Path -LiteralPath $candidate) { return $candidate }
+            }
+        }
+    }
+    return $null
+}
+
+Write-Step 'Doom Emacs'
+$emacs = Find-Emacs
+if (-not $emacs) {
+    Write-Warning 'emacs.exe not found. Install it with: winget install --id GNU.Emacs -e'
+    Write-Warning 'Skipping Doom setup.'
+    return
+}
+$env:EMACS = $emacs
+Write-Host "  Emacs: $emacs"
+
+if (-not (Test-Path -LiteralPath $DoomCore)) {
+    Write-Step "Cloning Doom core into $DoomCore"
+    & git clone --depth 1 https://github.com/doomemacs/doomemacs $DoomCore
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to clone Doom Emacs.' }
+}
+else {
+    Write-Step "Updating Doom core in $DoomCore"
+    & git -C $DoomCore pull --ff-only
+    if ($LASTEXITCODE -ne 0) { throw "Failed to update Doom Emacs in $DoomCore." }
+}
+
+# Doom's module repo, matching the Linux layout ($DoomCore/sources/doom+).
+$DoomModules = Join-Path $DoomCore 'sources\doom+'
+if (-not (Test-Path -LiteralPath $DoomModules)) {
+    Write-Step "Cloning Doom modules into $DoomModules"
+    & git clone --depth 1 https://github.com/doomemacs/modules $DoomModules
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to clone Doom modules.' }
+}
+
+Write-Step "Linking config: $DoomConfig -> $RepoRoot\emacs\doom"
+$source = Join-Path $RepoRoot 'emacs\doom'
+if (Test-Path -LiteralPath $DoomConfig) {
+    $item = Get-Item -LiteralPath $DoomConfig -Force
+    if ($item.LinkType) {
+        Remove-Item -LiteralPath $DoomConfig -Force
+    }
+    else {
+        $backup = "$DoomConfig.bak.$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
+        Move-Item -LiteralPath $DoomConfig -Destination $backup
+        Write-Host "  Existing config moved to $backup"
+    }
+}
+New-Item -ItemType Junction -Path $DoomConfig -Target $source | Out-Null
+
+# Doom's CLI reads DOOMDIR; keep it for the profile too (windows/profile.ps1).
+$env:DOOMDIR = $DoomConfig
+[Environment]::SetEnvironmentVariable('DOOMDIR', $DoomConfig, 'User')
+
+if ($NoSync) {
+    Write-Step 'Skipping doom sync (-NoSync)'
+    return
+}
+
+Write-Step 'Running doom sync (first run installs packages; can take minutes)'
+& (Join-Path $DoomCore 'bin\doom.ps1') sync
+if ($LASTEXITCODE -ne 0) { throw 'doom sync failed.' }
+
+Write-Step 'Done'
+Write-Host 'Start Emacs with: emacs.exe --init-directory %USERPROFILE%\.emacs.doom.d'
