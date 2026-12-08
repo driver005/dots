@@ -64,6 +64,24 @@ function Test-Admin {
         [Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
+function Add-ToUserPath {
+    param([string]$Directory)
+    if (-not $Directory) { return }
+    $current = [Environment]::GetEnvironmentVariable('Path', 'User')
+    $parts = @()
+    if ($current) { $parts = $current -split ';' | Where-Object { $_ } }
+    if ($parts -notcontains $Directory) {
+        [Environment]::SetEnvironmentVariable('Path', (@($Directory) + $parts) -join ';', 'User')
+        Write-Host "   added to user PATH: $Directory"
+    }
+    else {
+        Write-Host "   already on user PATH: $Directory"
+    }
+    if (($env:Path -split ';') -notcontains $Directory) {
+        $env:Path = "$Directory;$env:Path"
+    }
+}
+
 function Find-EmacsExe {
     $cmd = Get-Command emacs.exe -ErrorAction SilentlyContinue
     if ($cmd) { return $cmd.Source }
@@ -403,6 +421,18 @@ if (-not $SkipEmacs) {
     Write-Step 'Installing Doom Emacs'
     & (Join-Path $PSScriptRoot 'emacs-install.ps1')
 }
+
+Write-Step 'Adding Neovim, Emacs and Doom to PATH'
+$nvimCmd = Get-Command nvim.exe -ErrorAction SilentlyContinue
+if ($nvimCmd) { Add-ToUserPath (Split-Path -Parent $nvimCmd.Source) }
+else { Write-Warning 'nvim.exe not found; skipped PATH entry.' }
+
+$emacsPath = Find-EmacsExe
+if ($emacsPath) { Add-ToUserPath (Split-Path -Parent $emacsPath) }
+else { Write-Warning 'emacs.exe not found; skipped PATH entry.' }
+
+$doomBin = Join-Path $HomeDir '.emacs.doom.d\bin'
+if (Test-Path -LiteralPath $doomBin) { Add-ToUserPath $doomBin }
 
 if (-not $SkipDefenderExclusions) {
     Write-Step 'Defender exclusions for Neovim and Emacs'

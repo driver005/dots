@@ -23,7 +23,7 @@ The script:
 
 - installs core tools with `winget` (Git, PowerShell 7, Neovim, Emacs, Nushell, Starship, ripgrep, fd, fzf, zoxide; optional Windows Terminal, LLVM/clangd, glow, FiraCode Nerd Font),
 - links `nvim`, `starship`, the Nushell configs and the Doom config (`%APPDATA%\doom`) into the paths the Windows builds expect,
-- adds the Emacs `bin` directory to the user PATH (winget's silent install skips it), so `emacs` works in new terminals,
+- adds Neovim, Emacs and `~\.emacs.doom.d\bin` (Doom CLI) to the user PATH, so `nvim`, `emacs`, `runemacs` and `doom` work in new terminals,
 - installs Doom core into `~\.emacs.doom.d` and runs `doom sync` (`-SkipEmacs` opts out),
 - adds Defender exclusions for `nvim.exe` and `emacs.exe` (paths + processes) and unblocks both binaries; needs an admin shell (`-SkipDefenderExclusions` opts out),
 - links `windows/profile.ps1` to `$PROFILE.CurrentUserAllHosts`,
