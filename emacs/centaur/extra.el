@@ -31,5 +31,5 @@
   :ensure t
   :defer t)
 
-;; `make' support is built in; bind a project compile entry.
-(global-set-key (kbd "C-c m") #'project-compile)
+;; `make' support is built in; use M-x compile / M-x project-compile.
+;; Do not bind C-c m: Centaur uses it for multiple-cursors/smerge hydras.
