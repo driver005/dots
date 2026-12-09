@@ -494,6 +494,9 @@ Open a new terminal tab, then verify:
   nu --version
   starship --version
   nvim          # then :checkhealth
+  emacs --version
+  doom doctor
+  dm            # Doom frame via emacsclient
 
 Linux-only pieces (kitty, systemd services, hibernation) are not
 installed here. Use WSL2 for those; see windows/README.md.

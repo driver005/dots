@@ -193,5 +193,30 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Step 'Done'
-Write-Host 'Start Emacs with: emacs.exe'
-Write-Host 'If an old daemon is still running: emacsclient --eval "(kill-emacs)" and retry.'
+Write-Host @'
+Doom is installed in the standard location. Open a new terminal first so
+PATH and EMACSDIR/DOOMDIR are loaded, then:
+
+  emacs                 start Doom (GUI)
+  runemacs              start Doom without a console window
+  dm                    connect to the daemon, starting it if needed
+  doom doctor           check the install
+  doom sync             after editing init.el/packages.el
+  doom upgrade          update Doom and its packages
+
+Paths:
+
+  Doom core       %USERPROFILE%\.emacs.d
+  Doom config     %APPDATA%\doom  ->  dots\emacs\doom
+  Doom CLI        %USERPROFILE%\.emacs.d\bin\doom.ps1  (doom.cmd shim)
+
+Daemon control:
+
+  emacsclient --eval "(kill-emacs)"      stop the running daemon
+  emacs.exe --init-directory "%USERPROFILE%\.emacs.d" --daemon
+                                         start it manually
+
+If Emacs opens a vanilla splash screen, an old daemon or a competing
+config is still winning: kill the daemon, confirm only ~/.emacs.d exists,
+and re-run doom doctor.
+'@ -ForegroundColor Green
