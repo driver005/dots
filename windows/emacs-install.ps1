@@ -117,8 +117,21 @@ if ($sac -eq 1) {
         try {
             Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' `
                 -Name VerifiedAndReputablePolicyState -Value 0 -ErrorAction Stop
-            Write-Warning 'Smart App Control has been turned off. Restart Windows, then re-run this installer.'
-            Write-Warning 'This is a one-way security change; re-enabling Smart App Control needs a Windows reset.'
+            # Docs/tests show the value alone is not applied until CiTool refreshes
+            # policy. It prompts for Enter, hence the piped newline.
+            $ciTool = Get-Command CiTool.exe -ErrorAction SilentlyContinue
+            if ($ciTool) {
+                cmd /c "echo. | CiTool.exe -r" | Out-Null
+            }
+            $state = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' `
+                        -Name VerifiedAndReputablePolicyState -ErrorAction SilentlyContinue).VerifiedAndReputablePolicyState
+            if ($state -eq 0) {
+                Write-Warning 'Smart App Control is now off. Current Windows 11 builds apply it immediately; older builds may need a restart.'
+                Write-Warning 'Re-run this installer to finish Doom setup.'
+            }
+            else {
+                Write-Warning "Smart App Control is still state '$state'. Use Windows Security > App & browser control > Smart App Control > Off, or reboot and retry."
+            }
         }
         catch {
             Write-Warning "Could not change Smart App Control: $($_.Exception.Message)"
