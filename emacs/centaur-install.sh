@@ -6,8 +6,16 @@ DOTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EMACS_DIR="${EMACS_DIR:-$HOME/.emacs.d}"
 
 if ! command -v emacs >/dev/null 2>&1; then
-    echo "emacs not found; install it first (./emacs/emacs-install.sh or your package manager)." >&2
-    exit 1
+    echo "==> Installing Emacs"
+    if command -v pacman >/dev/null 2>&1; then
+        sudo pacman -S --needed --noconfirm emacs-wayland
+    elif command -v apt-get >/dev/null 2>&1; then
+        sudo apt-get update
+        sudo apt-get install -y emacs
+    else
+        echo "No supported package manager found; install Emacs manually." >&2
+        exit 1
+    fi
 fi
 
 echo "==> Centaur Emacs core ($EMACS_DIR)"
