@@ -158,9 +158,11 @@ foreach ($binary in @($emacs, $runemacs, (Join-Path $emacsDir 'emacsclient.exe')
 if (Test-Path -LiteralPath $DoomCore) {
     if (-not (Test-DoomCore $DoomCore)) { Backup-Config $DoomCore }
 }
+$coreMigrated = $false
 if (-not (Test-Path -LiteralPath $DoomCore) -and (Test-Path -LiteralPath $LegacyCore)) {
     Write-Step "Migrating $LegacyCore -> $DoomCore"
     Move-Item -LiteralPath $LegacyCore -Destination $DoomCore
+    $coreMigrated = $true
 }
 
 # Init files and the XDG config take precedence over ~/.emacs.d/init.el.
@@ -237,8 +239,26 @@ if ($NoSync) {
     return
 }
 
+# straight.el caches absolute build paths. After moving the core from
+# ~/.emacs.doom.d, those caches point at the old directory, so packages look
+# installed but cannot be loaded (dape, doom-themes, ...). Rebuild in that case.
+$staleCache = $coreMigrated
+if (-not $staleCache) {
+    $cache = Get-ChildItem -Path (Join-Path $DoomCore '.local\straight') -Filter 'build-*-cache.el' -ErrorAction SilentlyContinue
+    foreach ($file in $cache) {
+        if (Select-String -LiteralPath $file.FullName -Pattern '\.emacs\.doom\.d' -Quiet) {
+            $staleCache = $true
+        }
+    }
+}
+
 Write-Step 'Running doom sync (first run installs packages; can take minutes)'
-& (Join-Path $DoomCore 'bin\doom.ps1') sync
+$syncArgs = @('sync')
+if ($staleCache) {
+    Write-Step 'Stale straight build cache for the old core path; rebuilding all packages'
+    $syncArgs += '-b'
+}
+& (Join-Path $DoomCore 'bin\doom.ps1') @syncArgs
 if ($LASTEXITCODE -ne 0) { throw 'doom sync failed.' }
 
 $doomThemes = Join-Path $DoomCore '.local\straight\repos\doom-themes'
