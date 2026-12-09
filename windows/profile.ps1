@@ -71,12 +71,13 @@ if (Test-Path -LiteralPath $doomCore) {
     function doom { & (Join-Path $doomCore 'bin\doom.ps1') @args }
     function dm {
         $initDir = Join-Path $HOME '.emacs.d'
-        & emacsclient --eval '(+ 1 1)' 2>$null | Out-Null
-        if ($LASTEXITCODE -ne 0) {
-            Start-Process runemacs.exe -ArgumentList '--init-directory', $initDir
+        $emacsCmd = Get-Command emacs.exe -ErrorAction SilentlyContinue
+        $runemacs = if ($emacsCmd) {
+            Join-Path (Split-Path -Parent $emacsCmd.Source) 'runemacs.exe'
         }
-        else {
-            & emacsclient -c @args
+        if (-not $runemacs -or -not (Test-Path -LiteralPath $runemacs)) {
+            $runemacs = 'runemacs.exe'
         }
+        Start-Process $runemacs -ArgumentList (@('--init-directory', $initDir) + $args)
     }
 }

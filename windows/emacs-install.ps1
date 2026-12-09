@@ -94,6 +94,15 @@ if (-not $emacs) {
 $env:EMACS = $emacs
 Write-Host "  Emacs: $emacs"
 
+$emacsDir = Split-Path -Parent $emacs
+$runemacs = Join-Path $emacsDir 'runemacs.exe'
+if (-not (Test-Path -LiteralPath $runemacs)) { $runemacs = $emacs }
+foreach ($binary in @($emacs, $runemacs, (Join-Path $emacsDir 'emacsclient.exe'))) {
+    if (Test-Path -LiteralPath $binary) {
+        Unblock-File -LiteralPath $binary -ErrorAction SilentlyContinue
+    }
+}
+
 # ~/.emacs.d is the standard Doom location. Use it unless it already holds a
 # non-Doom config; migrate the old non-standard ~/.emacs.doom.d install.
 if (Test-Path -LiteralPath $DoomCore) {
@@ -139,18 +148,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$doomPs1" %*
 "@
 Set-Content -Path (Join-Path $ShimDir 'doom.cmd') -Value $doomShim -Encoding ASCII
 
+# dm always starts a GUI frame with runemacs.exe. Doom's daemon on Windows
+# either prints startup output into the console or creates no frame at all,
+# so daemon/emacsclient is not used here.
 $dmShim = @"
 @echo off
-setlocal
-set "DOOM_INIT=%USERPROFILE%\.emacs.d"
-emacsclient --eval "(+ 1 1)" >nul 2>&1
-if errorlevel 1 (
-    rem No daemon: start a GUI frame directly. Doom's daemon support on
-    rem Windows is flaky; runemacs.exe always shows a window.
-    start "" runemacs.exe --init-directory "%DOOM_INIT%"
-) else (
-    emacsclient -c %*
-)
+start "" "$runemacs" --init-directory "%USERPROFILE%\.emacs.d" %*
 "@
 Set-Content -Path (Join-Path $ShimDir 'dm.cmd') -Value $dmShim -Encoding ASCII
 Add-ToUserPath $ShimDir
@@ -226,11 +229,15 @@ Paths:
   Doom config     %APPDATA%\doom  ->  dots\emacs\doom
   Doom CLI        %USERPROFILE%\.emacs.d\bin\doom.ps1  (doom.cmd shim)
 
-Daemon control:
+Daemon (optional; dm never uses it on Windows):
 
-  emacsclient --eval "(kill-emacs)"      stop the running daemon
+  emacsclient --eval "(kill-emacs)"      stop a running daemon
   emacs.exe --init-directory "%USERPROFILE%\.emacs.d" --daemon
-                                         start it manually
+                                         start one manually
+
+If runemacs.exe is blocked ("Ein Teil dieser App wurde blockiert"), that is
+Windows Smart App Control, not Doom. Exclusions cannot bypass it; turn SAC
+off or run Emacs under WSL2.
 
 If PowerShell blocks the profile ("running scripts is disabled"), allow
 local scripts once:

@@ -26,7 +26,7 @@ The script:
 - links `nvim`, `starship`, the Nushell configs and the Doom config (`%APPDATA%\doom`) into the paths the Windows builds expect,
 - adds Neovim, Emacs and `~\.emacs.d\bin` (Doom CLI) to the user PATH, so `nvim`, `emacs`, `runemacs` and `doom` work in new terminals,
 - installs Doom core into the standard `~\.emacs.d` (migrating an old `~\.emacs.doom.d`), so plain `emacs` loads Doom without `--init-directory`,
-- writes `doom.cmd`/`dm.cmd` shims into `~\.local\bin` (PowerShell does not resolve bare names to `.ps1`) and runs `doom sync` (`-SkipEmacs` opts out),
+- writes `doom.cmd`/`dm.cmd` shims into `~\.local\bin` (PowerShell does not resolve bare names to `.ps1`; `dm` starts `runemacs.exe` directly, no daemon) and runs `doom sync` (`-SkipEmacs` opts out),
 - adds Defender exclusions for `nvim.exe` and `emacs.exe` (paths + processes) and unblocks both binaries; needs an admin shell (`-SkipDefenderExclusions` opts out),
 - links `windows/profile.ps1` to `$PROFILE.CurrentUserAllHosts`,
 - adds a Catppuccin scheme plus `Nushell (dots)` and `PowerShell 7 (dots)` profiles to Windows Terminal,
