@@ -12,12 +12,16 @@
 .PARAMETER NoSync
     Clone/link only; do not run 'doom sync'.
 
+.PARAMETER Reinstall
+    Run 'doom install --force' even when the core already exists.
+
 .EXAMPLE
     pwsh -ExecutionPolicy Bypass -File .\windows\emacs-install.ps1
 #>
 [CmdletBinding()]
 param(
     [switch]$NoSync,
+    [switch]$Reinstall,
     [switch]$DisableSmartAppControl
 )
 
@@ -170,7 +174,8 @@ foreach ($path in @((Join-Path $HOME '.emacs'), (Join-Path $HOME '.emacs.el'), (
     Backup-Config $path
 }
 
-if (-not (Test-Path -LiteralPath $DoomCore)) {
+$freshCore = -not (Test-Path -LiteralPath $DoomCore)
+if ($freshCore) {
     Write-Step "Cloning Doom core into $DoomCore"
     & git clone --depth 1 https://github.com/doomemacs/doomemacs $DoomCore
     if ($LASTEXITCODE -ne 0) { throw 'Failed to clone Doom Emacs.' }
@@ -252,14 +257,25 @@ if (-not $staleCache) {
     }
 }
 
-Write-Step 'Running doom sync (first run installs packages; can take minutes)'
-$syncArgs = @('sync')
-if ($staleCache) {
-    Write-Step 'Stale straight build cache for the old core path; rebuilding all packages'
-    $syncArgs += '-b'
+$doomCli = Join-Path $DoomCore 'bin\doom.ps1'
+if ($freshCore -or $Reinstall) {
+    # First install (or -Reinstall): doom install creates everything Doom expects (profiles,
+    # package tree, autoloads). --no-config keeps this repo's DOOMDIR untouched;
+    # --no-env avoids a Windows shell-env snapshot.
+    Write-Step 'Running doom install (first-time setup; can take minutes)'
+    & $doomCli install --force --no-config --no-env
+    if ($LASTEXITCODE -ne 0) { throw 'doom install failed.' }
 }
-& (Join-Path $DoomCore 'bin\doom.ps1') @syncArgs
-if ($LASTEXITCODE -ne 0) { throw 'doom sync failed.' }
+elseif ($staleCache) {
+    Write-Step 'Rebuilding packages for the new core path (doom sync -b)'
+    & $doomCli sync -b
+    if ($LASTEXITCODE -ne 0) { throw 'doom sync -b failed.' }
+}
+else {
+    Write-Step 'Running doom sync'
+    & $doomCli sync
+    if ($LASTEXITCODE -ne 0) { throw 'doom sync failed.' }
+}
 
 $doomThemes = Join-Path $DoomCore '.local\straight\repos\doom-themes'
 if (-not (Test-Path -LiteralPath $doomThemes)) {
