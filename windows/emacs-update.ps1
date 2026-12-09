@@ -1,14 +1,14 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Update Doom Emacs and its packages on native Windows.
+    Update Centaur Emacs and its packages on native Windows.
 
 .DESCRIPTION
-    Pulls the Doom core, updates installed packages, and re-syncs the config.
-    Use windows/emacs-install.ps1 for first-time setup or repairs.
+    Pulls the Centaur core and upgrades installed packages from the configured
+    archives. Configuration lives in dots\emacs\centaur.
 
 .PARAMETER NoPull
-    Skip 'git pull' of the Doom core; only update packages and sync.
+    Skip 'git pull' of the Centaur core; only upgrade packages.
 
 .EXAMPLE
     pwsh -ExecutionPolicy Bypass -File .\windows\emacs-update.ps1
@@ -19,43 +19,52 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$DoomCore = Join-Path $HOME '.emacs.d'
-$DoomConfig = Join-Path $env:APPDATA 'doom'
-$DoomCli = Join-Path $DoomCore 'bin\doom.ps1'
+$EmacsDir = Join-Path $HOME '.emacs.d'
 
 function Write-Step {
     param([string]$Message)
     Write-Host "`n==> $Message" -ForegroundColor Cyan
 }
 
-if (-not (Test-Path -LiteralPath $DoomCli)) {
-    throw "Doom CLI not found at $DoomCli. Run windows/emacs-install.ps1 first."
+function Find-Emacs {
+    $cmd = Get-Command emacs.exe -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $roots = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, (Join-Path $env:LOCALAPPDATA 'Programs'))
+    foreach ($root in $roots) {
+        if (-not $root -or -not (Test-Path -LiteralPath $root)) { continue }
+        $dirs = Get-ChildItem -LiteralPath $root -Directory -Filter 'Emacs*' -ErrorAction SilentlyContinue
+        foreach ($dir in $dirs) {
+            $candidates = @((Join-Path $dir.FullName 'bin\emacs.exe'))
+            $candidates += Get-ChildItem -LiteralPath $dir.FullName -Directory -ErrorAction SilentlyContinue |
+                ForEach-Object { Join-Path $_.FullName 'bin\emacs.exe' }
+            foreach ($candidate in $candidates) {
+                if (Test-Path -LiteralPath $candidate) { return $candidate }
+            }
+        }
+    }
+    return $null
 }
 
-$env:EMACSDIR = $DoomCore
-$env:DOOMDIR = $DoomConfig
-[Environment]::SetEnvironmentVariable('EMACSDIR', $DoomCore, 'User')
-[Environment]::SetEnvironmentVariable('DOOMDIR', $DoomConfig, 'User')
+$emacs = Find-Emacs
+if (-not $emacs) { throw 'emacs.exe not found. Run windows/emacs-install.ps1 first.' }
+if (-not (Test-Path -LiteralPath (Join-Path $EmacsDir 'init.el'))) {
+    throw "Centaur not found at $EmacsDir. Run windows/emacs-install.ps1 first."
+}
 
 if (-not $NoPull) {
-    Write-Step 'Updating Doom core'
-    & git -C $DoomCore pull --ff-only
-    if ($LASTEXITCODE -ne 0) {
-        throw "git pull failed in $DoomCore. Resolve local changes/divergence, then retry."
-    }
+    Write-Step 'Updating Centaur core'
+    & git -C $EmacsDir pull --ff-only
+    if ($LASTEXITCODE -ne 0) { throw 'git pull failed in ~/.emacs.d.' }
 }
 
-# sync -u updates every installed package, then synchronizes config, autoloads
-# and builds.
-Write-Step 'Updating packages and syncing (doom sync -u)'
-& $DoomCli sync -u
-if ($LASTEXITCODE -ne 0) { throw 'doom sync -u failed.' }
+Write-Step 'Upgrading packages'
+& $emacs --batch --eval "(progn (require 'package) (package-refresh-contents) (package-upgrade-all t))"
+if ($LASTEXITCODE -ne 0) { throw 'package upgrade failed.' }
 
 Write-Step 'Done'
 Write-Host @'
-Doom core and packages are up to date.
+Centaur and its packages are up to date.
 
-  emacs        start the updated build
-  doom doctor  verify the install
-  doom sync    after editing init.el/packages.el
+  emacs        start Emacs
+  dm           start Emacs via runemacs
 '@ -ForegroundColor Green

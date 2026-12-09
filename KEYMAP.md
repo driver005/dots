@@ -1,6 +1,6 @@
-# Doom keymap cheat sheet
+# Centaur Emacs keymap cheat sheet
 
-Modal editing is **Meow** (Evil removed). `SPC` is Meow's keypad.
+Modal editing is **Meow**. `SPC` is Meow's keypad.
 
 ## States
 
@@ -96,17 +96,19 @@ Magit, Dired, help and similar modes start in Meow's **motion** state:
 `j`/`k` move, `SPC` opens keypad, and every native single-letter key still
 works (`s` stage, `u` unstage in Magit; `D`, `R`, `m` in Dired).
 
-## Retired
+## AI prefix (`C-c A`)
 
-Evil and the Doom leader menus are gone. These commands remain available
-through `M-x`:
-
-| Command | What it did |
+| Key | Command |
 | --- | --- |
-| `+treemacs-toggle-or-select` | Open / focus / close Treemacs |
-| `treemacs-find-file` | Find file in Treemacs |
-| `agent-shell`, `ellama-chat`, `tabby-menu` | AI commands |
-| `refactor` and friends | Eglot refactorings |
-| `restclient-http-send-current` | Send REST request |
-| `rainbow-delimiters-mode`, `rainbow-mode`, `symbol-overlay-mode`, `focus-mode` | Toggles |
-| `magit-gptcommit-generate` | Generate AI commit |
+| `C-c A a` | `agent-shell` |
+| `C-c A A` | `agent-shell-dashboard` |
+| `C-c A e` | `ellama-chat` |
+| `C-c A m` | `ellama-select-model` |
+| `C-c A i` | `ellama-code-improve` |
+| `C-c A s` | `ellama-summarize` |
+| `C-c A k` | `ellama-ask-about` |
+| `C-c A t` | `tabby-menu` |
+| `C-c A g` | `magit-gptcommit-generate` |
+
+Centaur itself keeps its vanilla keys and hydras (`C-c w`, `C-c m`, `C-c z`);
+it also binds `C-c a` to `gptel`.

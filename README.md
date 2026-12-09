@@ -33,7 +33,7 @@ Linux:
 
 # Windows
 
-Native Windows (Neovim, Helix, Doom Emacs, Nushell, Starship, Windows Terminal):
+Native Windows (Neovim, Helix, Centaur Emacs, Nushell, Starship, Windows Terminal):
 
 ```powershell
 git clone <this-repo> $HOME\dots
@@ -73,7 +73,7 @@ pwsh -File .\windows\remove-software.ps1 -All -DryRun
 
 `--all`/`-All` skips bootstrap tools (`git`, `curl`, `zsh`, `stow`,
 `base-devel`/`build-essential`, Git for Windows, PowerShell) so the machine
-stays usable. Emacs/Doom config and user dotfiles are never deleted.
+stays usable. Emacs/Centaur config and user dotfiles are never deleted.
 
 # Power Management & Safe Hibernation
 

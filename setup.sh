@@ -30,7 +30,7 @@ ask_yes_no() {
 }
 
 INSTALL_EMACS=false
-ask_yes_no "Install Doom Emacs (Evil, Wayland-only)?" && INSTALL_EMACS=true
+ask_yes_no "Install Centaur Emacs (Wayland-only)?" && INSTALL_EMACS=true
 INSTALL_TABBY=false
 ask_yes_no "Install Tabby (self-hosted AI completion + repo index, Doom-only)?" && INSTALL_TABBY=true
 INSTALL_STRIX=false
@@ -240,8 +240,8 @@ fi
 
 
 if [ "$INSTALL_EMACS" = true ]; then
-    # Install Emacs (Wayland/PGTK) + Doom Emacs with Evil only.
-    ./emacs/emacs-install.sh
+    # Install Emacs (Wayland/PGTK) + Centaur with this repo's config.
+    ./emacs/centaur-install.sh
 fi
 
 source ~/.bashrc

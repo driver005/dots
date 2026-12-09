@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Install Centaur Emacs with this repo's config. Idempotent: safe to re-run.
+set -euo pipefail
+
+DOTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+EMACS_DIR="${EMACS_DIR:-$HOME/.emacs.d}"
+
+if ! command -v emacs >/dev/null 2>&1; then
+    echo "emacs not found; install it first (./emacs/emacs-install.sh or your package manager)." >&2
+    exit 1
+fi
+
+echo "==> Centaur Emacs core ($EMACS_DIR)"
+if [ -d "$EMACS_DIR/.git" ]; then
+    git -C "$EMACS_DIR" pull --ff-only
+else
+    if [ -e "$EMACS_DIR" ]; then
+        mv "$EMACS_DIR" "$EMACS_DIR.bak.$(date +%s)"
+    fi
+    git clone --depth 1 https://github.com/seagle0128/.emacs.d.git "$EMACS_DIR"
+fi
+
+echo "==> GitHub-only packages (tabby.el, agent-shell-dashboard)"
+mkdir -p "$EMACS_DIR/site-lisp"
+clone_or_pull() {
+    local url="$1" dir="$2"
+    if [ -d "$dir/.git" ]; then
+        git -C "$dir" pull --ff-only
+    else
+        git clone --depth 1 "$url" "$dir"
+    fi
+}
+clone_or_pull https://github.com/alan-w-255/tabby.el "$EMACS_DIR/site-lisp/tabby"
+clone_or_pull https://github.com/wandersoncferreira/agent-shell-dashboard \
+    "$EMACS_DIR/site-lisp/agent-shell-dashboard"
+
+echo "==> Linking this repo's config"
+ln -sfn "$DOTS_DIR/emacs/centaur" "$EMACS_DIR/centaur"
+ln -sfn "$EMACS_DIR/centaur/custom.el" "$EMACS_DIR/custom.el"
+ln -sfn "$EMACS_DIR/centaur/custom-post.el" "$EMACS_DIR/custom-post.el"
+
+echo "==> First init (installs packages; may take minutes)"
+# Batch init still runs init.el, so use-package :ensure installs everything.
+emacs --batch --eval '(princ "centaur init ok\n")'
+
+echo "==> systemd user service (Wayland, standard ~/.emacs.d)"
+if command -v systemctl >/dev/null 2>&1; then
+    rm -f "$HOME/.config/systemd/user/emacs.service.d/10-doom.conf"
+    install -Dm644 "$DOTS_DIR/emacs/emacs.service.d/10-centaur.conf" \
+        "$HOME/.config/systemd/user/emacs.service.d/10-centaur.conf"
+    systemctl --user daemon-reload || true
+    systemctl --user enable emacs || true
+    systemctl --user restart emacs || true
+fi
+
+echo "==> nerd-icons fonts"
+emacs --batch --eval "(progn (require 'nerd-icons nil t) (when (fboundp 'nerd-icons-install-fonts) (nerd-icons-install-fonts t)))" || \
+    echo "Font install failed; run M-x nerd-icons-install-fonts inside Emacs."
+
+echo
+echo "Centaur installed in $EMACS_DIR."
+echo "Start Emacs with: emacs"

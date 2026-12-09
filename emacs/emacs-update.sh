@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Keep Doom Emacs current. Idempotent, safe to re-run.
-# Wired into a pacman hook so it fires automatically on garuda-update (and any
-# manual pacman -Syu).
+# Keep Centaur Emacs and its packages current. Idempotent, safe to re-run.
 set -euo pipefail
 
-DOOM_DIR="$HOME/.emacs.doom.d"
+EMACS_DIR="${EMACS_DIR:-$HOME/.emacs.d}"
 
-if [ -e "$DOOM_DIR/bin/doom" ]; then
-  echo "==> Doom Emacs (core + packages)"
-  DOOMDIR="$HOME/.config/doom" "$DOOM_DIR/bin/doom" upgrade --force
+if [ -d "$EMACS_DIR/.git" ]; then
+    echo "==> Centaur core"
+    git -C "$EMACS_DIR" pull --ff-only
 fi
+
+echo "==> Centaur packages"
+emacs --batch --eval "(progn (require 'package) (package-refresh-contents) (package-upgrade-all t))"

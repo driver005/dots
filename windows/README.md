@@ -1,6 +1,6 @@
 # Windows
 
-Supported path: native Windows — Neovim, Emacs/Doom, Nushell, Starship, Windows Terminal, fzf/rg/fd/zoxide.
+Supported path: native Windows — Neovim, Centaur Emacs, Nushell, Starship, Windows Terminal, fzf/rg/fd/zoxide.
 
 ## Native Windows
 
@@ -20,10 +20,10 @@ The script:
 
 - installs core tools with `winget` (Git, PowerShell 7, Neovim, Emacs, Nushell, Starship, ripgrep, fd, fzf, zoxide; optional Windows Terminal, LLVM/clangd, glow, JetBrainsMono Nerd Font),
 - moves a conflicting `~\.emacs.d`/`~\.config\emacs` aside to a timestamped backup (Emacs prefers it over `--init-directory`),
-- links `nvim`, `starship`, the Nushell configs and the Doom config (`%APPDATA%\doom`) into the paths the Windows builds expect,
-- adds Neovim, Emacs and `~\.emacs.d\bin` (Doom CLI) to the user PATH, so `nvim`, `emacs`, `runemacs` and `doom` work in new terminals,
-- installs Doom core into the standard `~\.emacs.d` (migrating an old `~\.emacs.doom.d`) and always runs `doom install`, so plain `emacs` loads Doom without `--init-directory`,
-- writes `doom.cmd`/`dm.cmd` shims into `~\.local\bin` (PowerShell does not resolve bare names to `.ps1`; `dm` starts `runemacs.exe` directly, no daemon),
+- links `nvim`, `starship`, the Nushell configs and the Centaur config (`~/.emacs.d/centaur`) into the paths the Windows builds expect,
+- adds Neovim and Emacs to the user PATH, so `nvim`, `emacs` and `runemacs` work in new terminals,
+- installs Centaur into `~\.emacs.d`, links `dots\emacs\centaur` and runs a first batch init so packages install,
+- writes a `dm.cmd` shim into `~\.local\bin` that starts `runemacs.exe` (no daemon),
 - adds Defender exclusions for `nvim.exe` and `emacs.exe` (paths + processes) and unblocks both binaries; needs an admin shell (`-SkipDefenderExclusions` opts out),
 - links `windows/profile.ps1` to `$PROFILE.CurrentUserAllHosts`,
 - adds a Catppuccin scheme plus `Nushell (dots)` and `PowerShell 7 (dots)` profiles to Windows Terminal,
@@ -38,11 +38,11 @@ Useful flags:
 .\windows\setup.ps1 -SkipTerminal   # leave Windows Terminal alone
 .\windows\setup.ps1 -CopyConfigs    # copy instead of link
 .\windows\setup.ps1 -SyncPlugins    # headless LazyVim sync
-.\windows\setup.ps1 -SkipEmacs      # skip Emacs/Doom install
+.\windows\setup.ps1 -SkipEmacs      # skip Centaur install
 .\windows\setup.ps1 -SkipDefenderExclusions  # leave Defender alone
 ```
 
-Updating Doom again (pulls core, updates packages, runs sync):
+Updating Centaur again (pulls core, upgrades packages):
 
 ```powershell
 pwsh -ExecutionPolicy Bypass -File .\windows\emacs-update.ps1
@@ -86,11 +86,11 @@ files, not `.exe` binaries.
 If winget does not have the Nerd Font package, the installer falls back to a per-user install (downloads JetBrainsMono from the Nerd Fonts release, copies it to `%LOCALAPPDATA%\Microsoft\Windows\Fonts`, registers it in HKCU). Manual fallback:
 
 <https://www.nerdfonts.com/font-downloads> → JetBrainsMono Nerd Font → install → select it in Windows Terminal.
-Doom on Windows uses `JetBrainsMono Nerd Font` for code and icons; the installer installs it via winget (`DEVCOM.JetBrainsMonoNerdFont`).
+Centaur on Windows uses `JetBrainsMono Nerd Font` for code and icons; the installer installs it via winget (`DEVCOM.JetBrainsMonoNerdFont`).
 
 ### What works natively
 
-- Neovim/LazyVim, Doom Emacs, Nushell, Starship, Windows Terminal.
+- Neovim/LazyVim, Centaur Emacs, Nushell, Starship, Windows Terminal.
 - fzf, ripgrep, fd, zoxide, git.
 - The AI plugins that are installed on PATH (CodeCompanion, MCPHub). Tabby is skipped because its service manager is systemd.
 

@@ -439,26 +439,6 @@ $emacsPath = Find-EmacsExe
 if ($emacsPath) { Add-ToUserPath (Split-Path -Parent $emacsPath) }
 else { Write-Warning 'emacs.exe not found; skipped PATH entry.' }
 
-$doomBin = Join-Path $HomeDir '.emacs.d\bin'
-if (Test-Path -LiteralPath $doomBin) { Add-ToUserPath $doomBin }
-
-# Doom core lives in the standard ~/.emacs.d. Persist both
-# variables so anything that does not infer them from the doom script path
-# (emacsclient, doom doctor, older doom shims) still finds the install.
-$doomCoreDir = Join-Path $HomeDir '.emacs.d'
-if (Test-Path -LiteralPath $doomCoreDir) {
-    $doomUserDir = Join-Path $env:APPDATA 'doom'
-    $env:EMACSDIR = $doomCoreDir
-    $env:DOOMDIR = $doomUserDir
-    [Environment]::SetEnvironmentVariable('EMACSDIR', $doomCoreDir, 'User')
-    [Environment]::SetEnvironmentVariable('DOOMDIR', $doomUserDir, 'User')
-    Write-Host "   EMACSDIR=$doomCoreDir"
-    Write-Host "   DOOMDIR=$doomUserDir"
-}
-else {
-    Write-Warning 'Doom core (~/.emacs.d) missing; skipped EMACSDIR/DOOMDIR.'
-}
-
 if (-not $SkipDefenderExclusions) {
     Write-Step 'Defender exclusions for Neovim and Emacs'
     Show-SmartAppControlStatus
@@ -512,10 +492,10 @@ Open a new terminal tab, then verify:
   starship --version
   nvim          # then :checkhealth
   emacs --version
-  doom doctor
-  dm            # Doom frame via emacsclient
+  emacs         # first start may install remaining packages
+  dm            # Emacs via runemacs
 
-Update Doom later:
+Update Centaur later:
   pwsh -ExecutionPolicy Bypass -File .\windows\emacs-update.ps1
 
 If the profile is blocked by the execution policy:

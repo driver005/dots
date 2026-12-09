@@ -9,8 +9,7 @@ $env:VISUAL = 'nvim'
 $env:STARSHIP_CONFIG = Join-Path $HOME '.config\starship.toml'
 $env:NOTES_DIR = Join-Path $HOME 'notes'
 $env:PYTHONUTF8 = '1'
-$env:DOOMDIR = Join-Path $env:APPDATA 'doom'
-if (-not $env:EMACSDIR) { $env:EMACSDIR = Join-Path $HOME '.emacs.d' }
+$env:HOME = $HOME
 $env:FZF_DEFAULT_OPTS = '--height 60% --layout=reverse --border'
 
 $localBin = Join-Path $HOME '.local\bin'
@@ -65,19 +64,11 @@ if (Test-Path -LiteralPath $secrets) {
     . $secrets
 }
 
-# --- Doom Emacs ------------------------------------------------------------
-$doomCore = Join-Path $HOME '.emacs.d'
-if (Test-Path -LiteralPath $doomCore) {
-    function doom { & (Join-Path $doomCore 'bin\doom.ps1') @args }
-    function dm {
-        $initDir = Join-Path $HOME '.emacs.d'
-        $emacsCmd = Get-Command emacs.exe -ErrorAction SilentlyContinue
-        $runemacs = if ($emacsCmd) {
-            Join-Path (Split-Path -Parent $emacsCmd.Source) 'runemacs.exe'
-        }
-        if (-not $runemacs -or -not (Test-Path -LiteralPath $runemacs)) {
-            $runemacs = 'runemacs.exe'
-        }
-        Start-Process $runemacs -ArgumentList (@('--init-directory', $initDir) + $args)
-    }
+# --- Emacs ---------------------------------------------------------------
+function dm {
+    $emacsCmd = Get-Command emacs.exe -ErrorAction SilentlyContinue
+    if (-not $emacsCmd) { return }
+    $runemacs = Join-Path (Split-Path -Parent $emacsCmd.Source) 'runemacs.exe'
+    if (-not (Test-Path -LiteralPath $runemacs)) { $runemacs = $emacsCmd.Source }
+    Start-Process $runemacs @args
 }
