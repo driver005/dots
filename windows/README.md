@@ -22,8 +22,8 @@ The script:
 - moves a conflicting `~\.emacs.d`/`~\.config\emacs` aside to a timestamped backup (Emacs prefers it over `--init-directory`),
 - links `nvim`, `starship`, the Nushell configs and the Doom config (`%APPDATA%\doom`) into the paths the Windows builds expect,
 - adds Neovim, Emacs and `~\.emacs.d\bin` (Doom CLI) to the user PATH, so `nvim`, `emacs`, `runemacs` and `doom` work in new terminals,
-- installs Doom core into the standard `~\.emacs.d` (migrating an old `~\.emacs.doom.d`), so plain `emacs` loads Doom without `--init-directory`,
-- writes `doom.cmd`/`dm.cmd` shims into `~\.local\bin` (PowerShell does not resolve bare names to `.ps1`; `dm` starts `runemacs.exe` directly, no daemon) and runs `doom sync` (`-SkipEmacs` opts out),
+- installs Doom core into the standard `~\.emacs.d` (migrating an old `~\.emacs.doom.d`) and always runs `doom install`, so plain `emacs` loads Doom without `--init-directory`,
+- writes `doom.cmd`/`dm.cmd` shims into `~\.local\bin` (PowerShell does not resolve bare names to `.ps1`; `dm` starts `runemacs.exe` directly, no daemon),
 - adds Defender exclusions for `nvim.exe` and `emacs.exe` (paths + processes) and unblocks both binaries; needs an admin shell (`-SkipDefenderExclusions` opts out),
 - links `windows/profile.ps1` to `$PROFILE.CurrentUserAllHosts`,
 - adds a Catppuccin scheme plus `Nushell (dots)` and `PowerShell 7 (dots)` profiles to Windows Terminal,
@@ -40,6 +40,13 @@ Useful flags:
 .\windows\setup.ps1 -SyncPlugins    # headless LazyVim sync
 .\windows\setup.ps1 -SkipEmacs      # skip Emacs/Doom install
 .\windows\setup.ps1 -SkipDefenderExclusions  # leave Defender alone
+```
+
+Updating Doom again (pulls core, updates packages, runs sync):
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\windows\emacs-update.ps1
+pwsh -ExecutionPolicy Bypass -File .\windows\emacs-update.ps1 -NoPull
 ```
 
 Removing software again (prompts first, `-All` removes this repo's packages):

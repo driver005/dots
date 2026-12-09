@@ -12,8 +12,6 @@
 .PARAMETER NoSync
     Clone/link only; do not run 'doom sync'.
 
-.PARAMETER Reinstall
-    Run 'doom install --force' even when the core already exists.
 
 .EXAMPLE
     pwsh -ExecutionPolicy Bypass -File .\windows\emacs-install.ps1
@@ -21,7 +19,6 @@
 [CmdletBinding()]
 param(
     [switch]$NoSync,
-    [switch]$Reinstall,
     [switch]$DisableSmartAppControl
 )
 
@@ -244,38 +241,13 @@ if ($NoSync) {
     return
 }
 
-# straight.el caches absolute build paths. After moving the core from
-# ~/.emacs.doom.d, those caches point at the old directory, so packages look
-# installed but cannot be loaded (dape, doom-themes, ...). Rebuild in that case.
-$staleCache = $coreMigrated
-if (-not $staleCache) {
-    $cache = Get-ChildItem -Path (Join-Path $DoomCore '.local\straight') -Filter 'build-*-cache.el' -ErrorAction SilentlyContinue
-    foreach ($file in $cache) {
-        if (Select-String -LiteralPath $file.FullName -Pattern '\.emacs\.doom\.d' -Quiet) {
-            $staleCache = $true
-        }
-    }
-}
-
 $doomCli = Join-Path $DoomCore 'bin\doom.ps1'
-if ($freshCore -or $Reinstall) {
-    # First install (or -Reinstall): doom install creates everything Doom expects (profiles,
-    # package tree, autoloads). --no-config keeps this repo's DOOMDIR untouched;
-    # --no-env avoids a Windows shell-env snapshot.
-    Write-Step 'Running doom install (first-time setup; can take minutes)'
-    & $doomCli install --force --no-config --no-env
-    if ($LASTEXITCODE -ne 0) { throw 'doom install failed.' }
-}
-elseif ($staleCache) {
-    Write-Step 'Rebuilding packages for the new core path (doom sync -b)'
-    & $doomCli sync -b
-    if ($LASTEXITCODE -ne 0) { throw 'doom sync -b failed.' }
-}
-else {
-    Write-Step 'Running doom sync'
-    & $doomCli sync
-    if ($LASTEXITCODE -ne 0) { throw 'doom sync failed.' }
-}
+# Always run doom install: it is idempotent, recreates profiles/autoloads and
+# repairs straight state after the core moved. --no-config keeps this repo's
+# linked DOOMDIR untouched; --no-env skips the Windows shell-env snapshot.
+Write-Step 'Running doom install (first-time setup and repair; can take minutes)'
+& $doomCli install --force --no-config --no-env
+if ($LASTEXITCODE -ne 0) { throw 'doom install failed.' }
 
 $doomThemes = Join-Path $DoomCore '.local\straight\repos\doom-themes'
 if (-not (Test-Path -LiteralPath $doomThemes)) {
