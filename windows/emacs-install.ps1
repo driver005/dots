@@ -266,6 +266,17 @@ if (-not (($fontList -join "`n") -match 'JetBrainsMono')) {
         Write-Warning 'Font install failed. Run manually: winget install --id DEVCOM.JetBrainsMonoNerdFont -e'
     }
 }
+$fontFiles = @(
+    (Get-ChildItem -LiteralPath (Join-Path $env:WINDIR 'Fonts') -Filter '*JetBrains*' -ErrorAction SilentlyContinue),
+    (Get-ChildItem -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts') -Filter '*JetBrains*' -ErrorAction SilentlyContinue)
+)
+if (-not $fontFiles) {
+    Write-Warning 'JetBrainsMono Nerd Font not found in the Windows font directories.'
+    Write-Warning 'Install it from https://www.nerdfonts.com/font-downloads (JetBrainsMono Nerd Font), then restart Emacs.'
+}
+else {
+    Write-Host '  JetBrainsMono Nerd Font is installed.'
+}
 
 Write-Step 'Done'
 Write-Host @'

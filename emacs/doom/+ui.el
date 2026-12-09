@@ -6,18 +6,46 @@
 ;; Missing glyph fallback is a known redisplay/performance killer (and the
 ;; reason Doom's doctor complains about Symbola). Use the installed Nerd
 ;; Font for code/symbols and Noto for emoji instead of falling back.
+(defun +ui-first-font (families)
+  "Return the first family in FAMILIES that is actually installed."
+  (seq-find (lambda (family) (find-font (font-spec :family family))) families))
+
 (let* ((windows (eq system-type 'windows-nt))
-       ;; windows/setup.ps1 installs DEVCOM.JetBrainsMonoNerdFont (FiraCode is
-       ;; not available as a winget package, which left Emacs without fonts).
-       (mono (if windows "JetBrainsMono Nerd Font" "FiraCode Nerd Font"))
-       (sans (if windows "Segoe UI" "Fira Sans"))
-       (symbols (if windows "JetBrainsMono Nerd Font" "Symbols Nerd Font Mono")))
-  (setq doom-font (font-spec :family mono :size 13)
-        doom-big-font (font-spec :family mono :size 18)
-        doom-variable-pitch-font (font-spec :family sans :size 13)
-        doom-symbol-font (font-spec :family symbols :size 13)
-        doom-emoji-font (font-spec :family (if windows "Segoe UI Emoji" "Noto Color Emoji")
-                                  :size 13)))
+       ;; Font enumeration needs a graphical frame: in a daemon/CLI session
+       ;; `find-font' returns nil for everything, so validate only when a
+       ;; display exists and otherwise trust the platform default.
+       (pick (lambda (families fallback)
+               (or (and (display-graphic-p) (+ui-first-font families))
+                   fallback)))
+       (mono (funcall pick
+                      (if windows
+                          '("JetBrainsMono Nerd Font" "JetBrains Mono Nerd Font"
+                            "Cascadia Code NF" "Consolas")
+                        '("FiraCode Nerd Font" "Fira Code" "DejaVu Sans Mono"))
+                      (if windows "JetBrainsMono Nerd Font" "FiraCode Nerd Font")))
+       (sans (funcall pick
+                      (if windows '("Segoe UI" "Arial") '("Fira Sans" "DejaVu Sans"))
+                      (if windows "Segoe UI" "Fira Sans")))
+       (symbols (funcall pick
+                         (if windows
+                             '("JetBrainsMono Nerd Font" "JetBrains Mono Nerd Font"
+                               "Symbols Nerd Font Mono")
+                           '("Symbols Nerd Font Mono"))
+                         (if windows "JetBrainsMono Nerd Font" "Symbols Nerd Font Mono")))
+       (emoji (funcall pick
+                       (if windows '("Segoe UI Emoji" "Segoe UI Symbol")
+                         '("Noto Color Emoji" "Noto Emoji"))
+                       (if windows "Segoe UI Emoji" "Noto Color Emoji"))))
+  ;; Doom aborts startup when doom-font is missing; only set installed fonts.
+  (when mono
+    (setq doom-font (font-spec :family mono :size 13)
+          doom-big-font (font-spec :family mono :size 18)))
+  (when sans
+    (setq doom-variable-pitch-font (font-spec :family sans :size 13)))
+  (when symbols
+    (setq doom-symbol-font (font-spec :family symbols :size 13)))
+  (when emoji
+    (setq doom-emoji-font (font-spec :family emoji :size 13))))
 
 ;; Nerd icons: on Windows use the patched font itself, because
 ;; `nerd-icons-install-fonts' has no Windows install branch (it only
