@@ -515,6 +515,9 @@ Open a new terminal tab, then verify:
   doom doctor
   dm            # Doom frame via emacsclient
 
+Update Doom later:
+  pwsh -ExecutionPolicy Bypass -File .\windows\emacs-update.ps1
+
 If the profile is blocked by the execution policy:
   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
