@@ -118,7 +118,14 @@ Set-Content -Path (Join-Path $ShimDir 'doom.cmd') -Value $doomShim -Encoding ASC
 
 $dmShim = @"
 @echo off
-emacsclient -c -a "" %*
+setlocal
+set "DOOM_INIT=%USERPROFILE%\.emacs.doom.d"
+emacsclient --eval "(+ 1 1)" >nul 2>&1
+if errorlevel 1 (
+    emacs.exe --init-directory "%DOOM_INIT%" --daemon
+    if errorlevel 1 exit /b %errorlevel%
+)
+emacsclient -c %*
 "@
 Set-Content -Path (Join-Path $ShimDir 'dm.cmd') -Value $dmShim -Encoding ASCII
 Add-ToUserPath $ShimDir

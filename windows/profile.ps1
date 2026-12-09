@@ -68,5 +68,13 @@ if (Test-Path -LiteralPath $secrets) {
 $doomCore = Join-Path $HOME '.emacs.doom.d'
 if (Test-Path -LiteralPath $doomCore) {
     function doom { & (Join-Path $doomCore 'bin\doom.ps1') @args }
-    function dm { emacsclient -c -a '' @args }
+    function dm {
+        $initDir = Join-Path $HOME '.emacs.doom.d'
+        & emacsclient --eval '(+ 1 1)' 2>$null | Out-Null
+        if ($LASTEXITCODE -ne 0) {
+            & emacs.exe --init-directory $initDir --daemon
+            if ($LASTEXITCODE -ne 0) { return }
+        }
+        & emacsclient -c @args
+    }
 }
