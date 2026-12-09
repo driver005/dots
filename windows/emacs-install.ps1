@@ -97,6 +97,22 @@ else {
     if ($LASTEXITCODE -ne 0) { throw "Failed to update Doom Emacs in $DoomCore." }
 }
 
+# Emacs prefers ~/.emacs.d over --init-directory when no flag is given, and
+# Doom's doctor flags it as a competing config. Move it aside once, keeping a
+# backup, so launching plain `emacs` cannot load an old/foreign config.
+$conflicts = @(
+    (Join-Path $HOME '.emacs.d'),
+    (Join-Path $HOME '.config\emacs')
+)
+foreach ($conflict in $conflicts) {
+    if (-not (Test-Path -LiteralPath $conflict)) { continue }
+    $item = Get-Item -LiteralPath $conflict -Force
+    if ($item.LinkType) { continue }
+    $backup = "$conflict.bak.$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
+    Move-Item -LiteralPath $conflict -Destination $backup
+    Write-Warning "Moved conflicting config $conflict to $backup"
+}
+
 # Doom's module repo, matching the Linux layout ($DoomCore/sources/doom+).
 $DoomModules = Join-Path $DoomCore 'sources\doom+'
 if (-not (Test-Path -LiteralPath $DoomModules)) {

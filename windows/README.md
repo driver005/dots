@@ -22,6 +22,7 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 The script:
 
 - installs core tools with `winget` (Git, PowerShell 7, Neovim, Emacs, Nushell, Starship, ripgrep, fd, fzf, zoxide; optional Windows Terminal, LLVM/clangd, glow, FiraCode Nerd Font),
+- moves a conflicting `~\.emacs.d`/`~\.config\emacs` aside to a timestamped backup (Emacs prefers it over `--init-directory`),
 - links `nvim`, `starship`, the Nushell configs and the Doom config (`%APPDATA%\doom`) into the paths the Windows builds expect,
 - adds Neovim, Emacs and `~\.emacs.doom.d\bin` (Doom CLI) to the user PATH, so `nvim`, `emacs`, `runemacs` and `doom` work in new terminals,
 - installs Doom core into `~\.emacs.doom.d`, writes `doom.cmd`/`dm.cmd` shims into `~\.local\bin` (PowerShell does not resolve bare names to `.ps1`; `dm` starts the daemon with `--init-directory ~\.emacs.doom.d`, not the default Emacs config), and runs `doom sync` (`-SkipEmacs` opts out),
