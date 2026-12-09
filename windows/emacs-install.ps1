@@ -249,25 +249,6 @@ Write-Step 'Running doom install (first-time setup and repair; can take minutes)
 & $doomCli install --force --no-config --no-env
 if ($LASTEXITCODE -ne 0) { throw 'doom install failed.' }
 
-$doomThemes = Join-Path $DoomCore '.local\straight\repos\doom-themes'
-if (-not (Test-Path -LiteralPath $doomThemes)) {
-    Write-Warning 'doom-themes is missing after sync; the doom-one theme will not load until it is installed (re-run doom sync).'
-}
-
-# doom sync can finish without installing a GitHub-hosted package (network /
-# clone blocked). dape backs :tools debugger; retry its clone explicitly.
-$dapeRepo = Join-Path $DoomCore '.local\straight\repos\dape'
-if (-not (Test-Path -LiteralPath (Join-Path $dapeRepo 'dape.el'))) {
-    Write-Warning 'dape is missing after sync; cloning it directly and re-syncing.'
-    if (-not (Test-Path -LiteralPath $dapeRepo)) {
-        & git clone --depth 1 https://github.com/svaante/dape $dapeRepo
-    }
-    & (Join-Path $DoomCore 'bin\doom.ps1') sync
-    if (-not (Test-Path -LiteralPath (Join-Path $dapeRepo 'dape.el'))) {
-        Write-Warning 'dape still missing; :tools debugger will be unavailable until GitHub is reachable.'
-    }
-}
-
 function Get-InstalledNerdFontFiles {
     return @(
         (Get-ChildItem -LiteralPath (Join-Path $env:WINDIR 'Fonts') -Filter '*JetBrains*' -ErrorAction SilentlyContinue),
