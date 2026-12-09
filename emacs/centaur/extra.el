@@ -4,6 +4,11 @@
   :ensure t
   :after magit)
 
+;; Forge dispatch is not bound by Centaur; put it on the Magit status buffer.
+(with-eval-after-load 'magit
+  (define-key magit-mode-map (kbd "C-c f") #'forge-dispatch)
+  (define-key magit-mode-map (kbd "C-c F") #'forge-pull))
+
 (use-package pdf-tools
   :ensure t
   :config
