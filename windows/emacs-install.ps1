@@ -145,10 +145,12 @@ setlocal
 set "DOOM_INIT=%USERPROFILE%\.emacs.d"
 emacsclient --eval "(+ 1 1)" >nul 2>&1
 if errorlevel 1 (
-    emacs.exe --init-directory "%DOOM_INIT%" --daemon
-    if errorlevel 1 exit /b %errorlevel%
+    rem No daemon: start a GUI frame directly. Doom's daemon support on
+    rem Windows is flaky; runemacs.exe always shows a window.
+    start "" runemacs.exe --init-directory "%DOOM_INIT%"
+) else (
+    emacsclient -c %*
 )
-emacsclient -c %*
 "@
 Set-Content -Path (Join-Path $ShimDir 'dm.cmd') -Value $dmShim -Encoding ASCII
 Add-ToUserPath $ShimDir

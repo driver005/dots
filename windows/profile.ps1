@@ -73,9 +73,10 @@ if (Test-Path -LiteralPath $doomCore) {
         $initDir = Join-Path $HOME '.emacs.d'
         & emacsclient --eval '(+ 1 1)' 2>$null | Out-Null
         if ($LASTEXITCODE -ne 0) {
-            & emacs.exe --init-directory $initDir --daemon
-            if ($LASTEXITCODE -ne 0) { return }
+            Start-Process runemacs.exe -ArgumentList '--init-directory', $initDir
         }
-        & emacsclient -c @args
+        else {
+            & emacsclient -c @args
+        }
     }
 }
