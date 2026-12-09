@@ -434,6 +434,23 @@ else { Write-Warning 'emacs.exe not found; skipped PATH entry.' }
 $doomBin = Join-Path $HomeDir '.emacs.doom.d\bin'
 if (Test-Path -LiteralPath $doomBin) { Add-ToUserPath $doomBin }
 
+# Doom core is in a non-standard location (~/.emacs.doom.d). Persist both
+# variables so anything that does not infer them from the doom script path
+# (emacsclient, doom doctor, older doom shims) still finds the install.
+$doomCoreDir = Join-Path $HomeDir '.emacs.doom.d'
+if (Test-Path -LiteralPath $doomCoreDir) {
+    $doomUserDir = Join-Path $env:APPDATA 'doom'
+    $env:EMACSDIR = $doomCoreDir
+    $env:DOOMDIR = $doomUserDir
+    [Environment]::SetEnvironmentVariable('EMACSDIR', $doomCoreDir, 'User')
+    [Environment]::SetEnvironmentVariable('DOOMDIR', $doomUserDir, 'User')
+    Write-Host "   EMACSDIR=$doomCoreDir"
+    Write-Host "   DOOMDIR=$doomUserDir"
+}
+else {
+    Write-Warning 'Doom core (~/.emacs.doom.d) missing; skipped EMACSDIR/DOOMDIR.'
+}
+
 if (-not $SkipDefenderExclusions) {
     Write-Step 'Defender exclusions for Neovim and Emacs'
     Show-SmartAppControlStatus
