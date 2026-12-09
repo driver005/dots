@@ -255,10 +255,16 @@ if (-not (Test-Path -LiteralPath (Join-Path $dapeRepo 'dape.el'))) {
     }
 }
 
-Write-Step 'Installing nerd-icons fonts (best effort)'
-& $emacs --init-directory $DoomCore --batch --eval "(progn (require 'nerd-icons nil t) (when (fboundp 'nerd-icons-install-fonts) (nerd-icons-install-fonts t)))"
-if ($LASTEXITCODE -ne 0) {
-    Write-Warning 'Font install failed; run M-x nerd-icons-install-fonts inside Emacs.'
+Write-Step 'Ensuring the Nerd Font is installed'
+# This is the font Doom is configured to use on Windows; icons come from the
+# same patched font because nerd-icons-install-fonts cannot install on Windows.
+$fontId = 'DEVCOM.JetBrainsMonoNerdFont'
+$fontList = & winget list --id $fontId -e --accept-source-agreements 2>$null
+if (-not (($fontList -join "`n") -match 'JetBrainsMono')) {
+    & winget install --id $fontId -e --source winget --accept-package-agreements --accept-source-agreements --silent
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning 'Font install failed. Run manually: winget install --id DEVCOM.JetBrainsMonoNerdFont -e'
+    }
 }
 
 Write-Step 'Done'

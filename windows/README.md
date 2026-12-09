@@ -21,7 +21,7 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 
 The script:
 
-- installs core tools with `winget` (Git, PowerShell 7, Neovim, Emacs, Nushell, Starship, ripgrep, fd, fzf, zoxide; optional Windows Terminal, LLVM/clangd, glow, FiraCode Nerd Font),
+- installs core tools with `winget` (Git, PowerShell 7, Neovim, Emacs, Nushell, Starship, ripgrep, fd, fzf, zoxide; optional Windows Terminal, LLVM/clangd, glow, JetBrainsMono Nerd Font),
 - moves a conflicting `~\.emacs.d`/`~\.config\emacs` aside to a timestamped backup (Emacs prefers it over `--init-directory`),
 - links `nvim`, `starship`, the Nushell configs and the Doom config (`%APPDATA%\doom`) into the paths the Windows builds expect,
 - adds Neovim, Emacs and `~\.emacs.d\bin` (Doom CLI) to the user PATH, so `nvim`, `emacs`, `runemacs` and `doom` work in new terminals,
@@ -95,7 +95,8 @@ unsigned and may itself be blocked.
 
 If winget does not have the Nerd Font package:
 
-<https://www.nerdfonts.com/font-downloads> → FiraCode Nerd Font → install → select it in Windows Terminal.
+<https://www.nerdfonts.com/font-downloads> → JetBrainsMono Nerd Font → install → select it in Windows Terminal.
+Doom on Windows uses `JetBrainsMono Nerd Font` for code and icons; the installer installs it via winget (`DEVCOM.JetBrainsMonoNerdFont`).
 
 ### What works natively
 

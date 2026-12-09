@@ -6,11 +6,25 @@
 ;; Missing glyph fallback is a known redisplay/performance killer (and the
 ;; reason Doom's doctor complains about Symbola). Use the installed Nerd
 ;; Font for code/symbols and Noto for emoji instead of falling back.
-(setq doom-font (font-spec :family "FiraCode Nerd Font" :size 13)
-      doom-big-font (font-spec :family "FiraCode Nerd Font" :size 18)
-      doom-variable-pitch-font (font-spec :family "Fira Sans" :size 13)
-      doom-symbol-font (font-spec :family "Symbols Nerd Font Mono" :size 13)
-      doom-emoji-font (font-spec :family "Noto Color Emoji" :size 13))
+(let* ((windows (eq system-type 'windows-nt))
+       ;; windows/setup.ps1 installs DEVCOM.JetBrainsMonoNerdFont (FiraCode is
+       ;; not available as a winget package, which left Emacs without fonts).
+       (mono (if windows "JetBrainsMono Nerd Font" "FiraCode Nerd Font"))
+       (sans (if windows "Segoe UI" "Fira Sans"))
+       (symbols (if windows "JetBrainsMono Nerd Font" "Symbols Nerd Font Mono")))
+  (setq doom-font (font-spec :family mono :size 13)
+        doom-big-font (font-spec :family mono :size 18)
+        doom-variable-pitch-font (font-spec :family sans :size 13)
+        doom-symbol-font (font-spec :family symbols :size 13)
+        doom-emoji-font (font-spec :family (if windows "Segoe UI Emoji" "Noto Color Emoji")
+                                  :size 13)))
+
+;; Nerd icons: on Windows use the patched font itself, because
+;; `nerd-icons-install-fonts' has no Windows install branch (it only
+;; downloads, and prompts for a directory in batch).
+(after! nerd-icons
+  (when (eq system-type 'windows-nt)
+    (setq nerd-icons-font-family "JetBrainsMono Nerd Font")))
 
 ;; Enable line numbers
 (setq display-line-numbers-type t)

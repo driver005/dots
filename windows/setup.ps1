@@ -362,7 +362,7 @@ if (-not $NoPackages) {
         @{ Id = 'LLVM.LLVM'; Name = 'LLVM/clangd'; Optional = $true },
         @{ Id = 'charmbracelet.glow'; Name = 'glow'; Optional = $true },
         @{ Id = 'OpenJS.NodeJS.LTS'; Name = 'Node.js LTS'; Optional = $true },
-        @{ Id = 'DEVCOM.FiraCodeNerdFont'; Name = 'FiraCode Nerd Font'; Optional = $true }
+        @{ Id = 'DEVCOM.JetBrainsMonoNerdFont'; Name = 'JetBrainsMono Nerd Font'; Optional = $true }
     )
 
     foreach ($pkg in $packages) {
