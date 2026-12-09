@@ -1,7 +1,8 @@
 ;;; +ui.el -*- lexical-binding: t; -*-
 
-;; Default Doom theme
-(setq doom-theme 'doom-one)
+;; Default Doom theme. Guarded: if doom-themes failed to install, Doom
+;; errors with "Unable to find theme file for doom-one"; fall back to no theme.
+(setq doom-theme (when (locate-library "doom-themes") 'doom-one))
 
 ;; Missing glyph fallback is a known redisplay/performance killer (and the
 ;; reason Doom's doctor complains about Symbola). Use the installed Nerd

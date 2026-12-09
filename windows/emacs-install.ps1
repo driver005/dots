@@ -241,6 +241,11 @@ Write-Step 'Running doom sync (first run installs packages; can take minutes)'
 & (Join-Path $DoomCore 'bin\doom.ps1') sync
 if ($LASTEXITCODE -ne 0) { throw 'doom sync failed.' }
 
+$doomThemes = Join-Path $DoomCore '.local\straight\repos\doom-themes'
+if (-not (Test-Path -LiteralPath $doomThemes)) {
+    Write-Warning 'doom-themes is missing after sync; the doom-one theme will not load until it is installed (re-run doom sync).'
+}
+
 # doom sync can finish without installing a GitHub-hosted package (network /
 # clone blocked). dape backs :tools debugger; retry its clone explicitly.
 $dapeRepo = Join-Path $DoomCore '.local\straight\repos\dape'
