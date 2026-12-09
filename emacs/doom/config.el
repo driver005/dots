@@ -18,6 +18,10 @@
 ;; External tools (Git, Debugger, Dired, etc.)
 (load! "+tools")
 
+;; Windows shell/redisplay fixes (no-op elsewhere)
+(when (eq system-type 'windows-nt)
+  (load! "+windows"))
+
 ;; Full Meow modal editing
 (load! "+meow")
 

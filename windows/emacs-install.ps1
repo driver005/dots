@@ -162,5 +162,11 @@ Write-Step 'Running doom sync (first run installs packages; can take minutes)'
 & (Join-Path $DoomCore 'bin\doom.ps1') sync
 if ($LASTEXITCODE -ne 0) { throw 'doom sync failed.' }
 
+Write-Step 'Installing nerd-icons fonts (best effort)'
+& $emacs --init-directory $DoomCore --batch --eval "(progn (require 'nerd-icons nil t) (when (fboundp 'nerd-icons-install-fonts) (nerd-icons-install-fonts t)))"
+if ($LASTEXITCODE -ne 0) {
+    Write-Warning 'Font install failed; run M-x nerd-icons-install-fonts inside Emacs.'
+}
+
 Write-Step 'Done'
 Write-Host 'Start Emacs with: emacs.exe --init-directory %USERPROFILE%\.emacs.doom.d'
