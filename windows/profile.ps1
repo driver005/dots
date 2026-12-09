@@ -10,6 +10,7 @@ $env:STARSHIP_CONFIG = Join-Path $HOME '.config\starship.toml'
 $env:NOTES_DIR = Join-Path $HOME 'notes'
 $env:PYTHONUTF8 = '1'
 $env:DOOMDIR = Join-Path $env:APPDATA 'doom'
+if (-not $env:EMACSDIR) { $env:EMACSDIR = Join-Path $HOME '.emacs.doom.d' }
 $env:FZF_DEFAULT_OPTS = '--height 60% --layout=reverse --border'
 
 $localBin = Join-Path $HOME '.local\bin'

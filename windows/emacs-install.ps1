@@ -145,8 +145,12 @@ if (Test-Path -LiteralPath $DoomConfig) {
 }
 New-Item -ItemType Junction -Path $DoomConfig -Target $source | Out-Null
 
-# Doom's CLI reads DOOMDIR; keep it for the profile too (windows/profile.ps1).
+# Doom's CLI reads EMACSDIR/DOOMDIR. The core lives in a non-standard place
+# (~/.emacs.doom.d instead of ~/.config/emacs or ~/.emacs.d), so persist both;
+# tools that don't infer the location from the doom script path need them.
+$env:EMACSDIR = $DoomCore
 $env:DOOMDIR = $DoomConfig
+[Environment]::SetEnvironmentVariable('EMACSDIR', $DoomCore, 'User')
 [Environment]::SetEnvironmentVariable('DOOMDIR', $DoomConfig, 'User')
 
 if ($NoSync) {
