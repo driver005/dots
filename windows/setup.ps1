@@ -23,7 +23,7 @@
     Run LazyVim's headless plugin sync after linking.
 
 .PARAMETER SkipEmacs
-    Do not install Doom Emacs or link the Doom config.
+    Do not install Centaur Emacs or link its config.
 
 .PARAMETER SkipDefenderExclusions
     Do not add Windows Defender exclusions or unblock the Neovim/Emacs binaries.
@@ -426,11 +426,11 @@ foreach ($profileTarget in $profileTargets) {
 New-Item -ItemType Directory -Force -Path (Join-Path $HomeDir 'notes') | Out-Null
 
 if (-not $SkipEmacs) {
-    Write-Step 'Installing Doom Emacs'
+    Write-Step 'Installing Centaur Emacs'
     & (Join-Path $PSScriptRoot 'emacs-install.ps1') -DisableSmartAppControl:$DisableSmartAppControl
 }
 
-Write-Step 'Adding Neovim, Emacs and Doom to PATH'
+Write-Step 'Adding Neovim and Emacs to PATH'
 $nvimCmd = Get-Command nvim.exe -ErrorAction SilentlyContinue
 if ($nvimCmd) { Add-ToUserPath (Split-Path -Parent $nvimCmd.Source) }
 else { Write-Warning 'nvim.exe not found; skipped PATH entry.' }

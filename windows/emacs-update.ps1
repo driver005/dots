@@ -58,7 +58,7 @@ if (-not $NoPull) {
 }
 
 Write-Step 'Upgrading packages'
-& $emacs --batch --eval "(progn (require 'package) (package-refresh-contents) (package-upgrade-all t))"
+& $emacs --batch --eval "(progn (require 'package) (package-refresh-contents) (package-upgrade-all))"
 if ($LASTEXITCODE -ne 0) { throw 'package upgrade failed.' }
 
 Write-Step 'Done'

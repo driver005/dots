@@ -27,7 +27,7 @@ The script:
 - adds Defender exclusions for `nvim.exe` and `emacs.exe` (paths + processes) and unblocks both binaries; needs an admin shell (`-SkipDefenderExclusions` opts out),
 - links `windows/profile.ps1` to `$PROFILE.CurrentUserAllHosts`,
 - adds a Catppuccin scheme plus `Nushell (dots)` and `PowerShell 7 (dots)` profiles to Windows Terminal,
-- sets `DOTFILES`, `EDITOR`, `VISUAL`, `STARSHIP_CONFIG`, `NOTES_DIR`, `EMACSDIR`, `DOOMDIR`.
+- sets `DOTFILES`, `EDITOR`, `VISUAL`, `STARSHIP_CONFIG`, `NOTES_DIR`, `HOME`.
 
 Links are junctions for directories and hardlinks for files, so edits in the repo are live. No admin rights or Developer Mode are needed. If linking fails (repo on another volume), the script copies instead.
 

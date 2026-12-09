@@ -10,4 +10,4 @@ if [ -d "$EMACS_DIR/.git" ]; then
 fi
 
 echo "==> Centaur packages"
-emacs --batch --eval "(progn (require 'package) (package-refresh-contents) (package-upgrade-all t))"
+emacs --batch --eval "(progn (require 'package) (package-refresh-contents) (package-upgrade-all))"
