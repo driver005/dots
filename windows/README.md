@@ -59,8 +59,13 @@ If `runemacs.exe` is terminated and Windows Security shows “Ein Teil dieser Ap
 wurde blockiert”, Smart App Control is blocking the unsigned GNU Emacs build.
 Defender exclusions, `Unblock-File`, and this repo cannot bypass it.
 
-- Off: Windows Security → App & browser control → Smart App Control → Off.
-  This is one-way; re-enabling requires a Windows reset.
+- Off via UI: Windows Security → App & browser control → Smart App Control → Off.
+  One-way; re-enabling requires a Windows reset.
+- Off via installer (admin + reboot, one-way):
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\windows\setup.ps1 -DisableSmartAppControl
+```
 - Managed PC: ask IT for an AppLocker/WDAC exception.
 - Alternative: run Emacs inside WSL2.
 

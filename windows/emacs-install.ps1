@@ -17,7 +17,8 @@
 #>
 [CmdletBinding()]
 param(
-    [switch]$NoSync
+    [switch]$NoSync,
+    [switch]$DisableSmartAppControl
 )
 
 $ErrorActionPreference = 'Stop'
@@ -25,6 +26,12 @@ $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $DoomCore = Join-Path $HOME '.emacs.d'
 $LegacyCore = Join-Path $HOME '.emacs.doom.d'
 $DoomConfig = Join-Path $env:APPDATA 'doom'
+
+function Test-Admin {
+    $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+    return ([Security.Principal.WindowsPrincipal]$id).IsInRole(
+        [Security.Principal.WindowsBuiltInRole]::Administrator)
+}
 
 function Write-Step {
     param([string]$Message)
@@ -102,9 +109,26 @@ try {
 }
 catch { $sac = 0 }
 if ($sac -eq 1) {
-    Write-Warning 'Smart App Control is ON. It terminates unsigned Emacs binaries and cannot be bypassed by exclusions or scripts.'
-    Write-Warning 'Disable it manually: Windows Security > App & browser control > Smart App Control > Off (one-way),'
-    Write-Warning 'or run Emacs inside WSL2 instead. Doom setup continues, but runemacs.exe may keep getting shut down.'
+    if ($DisableSmartAppControl) {
+        if (-not (Test-Admin)) {
+            Write-Warning 'Disabling Smart App Control needs an administrator shell. Right-click PowerShell > Run as administrator, then re-run.'
+            return
+        }
+        try {
+            Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' `
+                -Name VerifiedAndReputablePolicyState -Value 0 -ErrorAction Stop
+            Write-Warning 'Smart App Control has been turned off. Restart Windows, then re-run this installer.'
+            Write-Warning 'This is a one-way security change; re-enabling Smart App Control needs a Windows reset.'
+        }
+        catch {
+            Write-Warning "Could not change Smart App Control: $($_.Exception.Message)"
+            Write-Warning 'It may be enforced by policy (Intune/AppLocker). Use WSL2 or contact IT.'
+        }
+        return
+    }
+    Write-Warning 'Smart App Control is ON. It terminates unsigned Emacs binaries; Defender exclusions cannot bypass it.'
+    Write-Warning 'Either re-run this script as administrator with -DisableSmartAppControl, or run Emacs inside WSL2.'
+    Write-Warning 'Doom setup continues, but runemacs.exe may keep getting shut down.'
 }
 
 $emacsDir = Split-Path -Parent $emacs

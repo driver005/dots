@@ -28,6 +28,10 @@
 .PARAMETER SkipDefenderExclusions
     Do not add Windows Defender exclusions or unblock the Neovim/Emacs binaries.
 
+.PARAMETER DisableSmartAppControl
+    Turn Smart App Control off (admin + reboot required, one-way) so unsigned
+    Emacs binaries can run.
+
 .EXAMPLE
     pwsh -ExecutionPolicy Bypass -File .\windows\setup.ps1
 
@@ -41,7 +45,8 @@ param(
     [switch]$CopyConfigs,
     [switch]$SyncPlugins,
     [switch]$SkipEmacs,
-    [switch]$SkipDefenderExclusions
+    [switch]$SkipDefenderExclusions,
+    [switch]$DisableSmartAppControl
 )
 
 $ErrorActionPreference = 'Stop'
@@ -422,7 +427,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $HomeDir 'notes') | Out-Nul
 
 if (-not $SkipEmacs) {
     Write-Step 'Installing Doom Emacs'
-    & (Join-Path $PSScriptRoot 'emacs-install.ps1')
+    & (Join-Path $PSScriptRoot 'emacs-install.ps1') -DisableSmartAppControl:$DisableSmartAppControl
 }
 
 Write-Step 'Adding Neovim, Emacs and Doom to PATH'
