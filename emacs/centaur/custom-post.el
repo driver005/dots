@@ -14,10 +14,16 @@
         (expand-file-name "centaur" dir)
       dir)))
 
-(dolist (dir '("site-lisp/tabby" "site-lisp/agent-shell-dashboard"))
-  (let ((path (expand-file-name dir user-emacs-directory)))
-    (when (file-directory-p path)
-      (add-to-list 'load-path path))))
+;; GitHub-only packages: let Emacs' package system install them (package-vc,
+;; Emacs 29+) instead of shell-cloning into site-lisp.
+(require 'package-vc nil t)
+(dolist (spec '((tabby . "https://github.com/alan-w-255/tabby.el")
+                (agent-shell-dashboard
+                 . "https://github.com/wandersoncferreira/agent-shell-dashboard")))
+  (unless (package-installed-p (car spec))
+    (condition-case err
+        (package-vc-install (cdr spec))
+      (error (message "Centaur: failed to install %s: %s" (car spec) err)))))
 
 (dolist (file '("toggles"
                 "keys"

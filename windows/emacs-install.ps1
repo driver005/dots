@@ -106,23 +106,7 @@ else {
     if ($LASTEXITCODE -ne 0) { throw 'Failed to clone Centaur.' }
 }
 
-Write-Step 'GitHub-only packages'
-$siteLisp = Join-Path $EmacsDir 'site-lisp'
-New-Item -ItemType Directory -Force -Path $siteLisp | Out-Null
-$repos = @(
-    @{ Url = 'https://github.com/alan-w-255/tabby.el'; Dir = 'tabby' },
-    @{ Url = 'https://github.com/wandersoncferreira/agent-shell-dashboard'; Dir = 'agent-shell-dashboard' }
-)
-foreach ($repo in $repos) {
-    $dir = Join-Path $siteLisp $repo.Dir
-    if (Test-Path -LiteralPath (Join-Path $dir '.git')) {
-        & git -C $dir pull --ff-only
-    }
-    else {
-        & git clone --depth 1 $repo.Url $dir
-        if ($LASTEXITCODE -ne 0) { throw "Failed to clone $($repo.Url)" }
-    }
-}
+New-Item -ItemType Directory -Force -Path (Join-Path $EmacsDir 'site-lisp') | Out-Null
 
 Write-Step 'Linking repo config'
 $centaurDir = Join-Path $EmacsDir 'centaur'

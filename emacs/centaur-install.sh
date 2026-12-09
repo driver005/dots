@@ -28,19 +28,8 @@ else
     git clone --depth 1 https://github.com/seagle0128/.emacs.d.git "$EMACS_DIR"
 fi
 
-echo "==> GitHub-only packages (tabby.el, agent-shell-dashboard)"
+# package-vc expects this directory to exist when building packages.
 mkdir -p "$EMACS_DIR/site-lisp"
-clone_or_pull() {
-    local url="$1" dir="$2"
-    if [ -d "$dir/.git" ]; then
-        git -C "$dir" pull --ff-only
-    else
-        git clone --depth 1 "$url" "$dir"
-    fi
-}
-clone_or_pull https://github.com/alan-w-255/tabby.el "$EMACS_DIR/site-lisp/tabby"
-clone_or_pull https://github.com/wandersoncferreira/agent-shell-dashboard \
-    "$EMACS_DIR/site-lisp/agent-shell-dashboard"
 
 echo "==> Linking this repo's config"
 ln -sfn "$DOTS_DIR/emacs/centaur" "$EMACS_DIR/centaur"
