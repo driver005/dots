@@ -255,27 +255,69 @@ if (-not (Test-Path -LiteralPath (Join-Path $dapeRepo 'dape.el'))) {
     }
 }
 
+function Get-InstalledNerdFontFiles {
+    return @(
+        (Get-ChildItem -LiteralPath (Join-Path $env:WINDIR 'Fonts') -Filter '*JetBrains*' -ErrorAction SilentlyContinue),
+        (Get-ChildItem -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts') -Filter '*JetBrains*' -ErrorAction SilentlyContinue)
+    )
+}
+
+function Install-NerdFontFromGitHub {
+    # Per-user install: download the Nerd Fonts release, copy TTFs into the
+    # user font directory, register them in HKCU, and activate them for the
+    # current session. No admin rights required.
+    $zip = Join-Path $env:TEMP 'JetBrainsMonoNerdFont.zip'
+    $staging = Join-Path $env:TEMP 'JetBrainsMonoNerdFont'
+    Write-Host '  downloading JetBrainsMono Nerd Font...'
+    Invoke-WebRequest -Uri 'https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip' `
+        -OutFile $zip -UseBasicParsing
+    if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }
+    Expand-Archive -LiteralPath $zip -DestinationPath $staging -Force
+
+    $fontDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
+    New-Item -ItemType Directory -Force -Path $fontDir | Out-Null
+    $registry = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
+    New-Item -Path $registry -Force | Out-Null
+
+    if (-not ('Win32.Gdi32' -as [type])) {
+        Add-Type -Namespace Win32 -Name Gdi32 -MemberDefinition @'
+[DllImport("gdi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+public static extern int AddFontResourceW(string lpFileName);
+'@
+    }
+
+    foreach ($ttf in Get-ChildItem -LiteralPath $staging -Filter '*.ttf') {
+        $target = Join-Path $fontDir $ttf.Name
+        Copy-Item -LiteralPath $ttf.FullName -Destination $target -Force
+        New-ItemProperty -Path $registry -Name "$($ttf.BaseName) (TrueType)" `
+            -Value $target -PropertyType String -Force | Out-Null
+        [void][Win32.Gdi32]::AddFontResourceW($target)
+    }
+    Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue
+}
+
 Write-Step 'Ensuring the Nerd Font is installed'
 # This is the font Doom is configured to use on Windows; icons come from the
 # same patched font because nerd-icons-install-fonts cannot install on Windows.
 $fontId = 'DEVCOM.JetBrainsMonoNerdFont'
-$fontList = & winget list --id $fontId -e --accept-source-agreements 2>$null
-if (-not (($fontList -join "`n") -match 'JetBrainsMono')) {
-    & winget install --id $fontId -e --source winget --accept-package-agreements --accept-source-agreements --silent
-    if ($LASTEXITCODE -ne 0) {
-        Write-Warning 'Font install failed. Run manually: winget install --id DEVCOM.JetBrainsMonoNerdFont -e'
+if (-not (Get-InstalledNerdFontFiles)) {
+    $fontList = & winget list --id $fontId -e --accept-source-agreements 2>$null
+    if (-not (($fontList -join "`n") -match 'JetBrainsMono')) {
+        & winget install --id $fontId -e --source winget --accept-package-agreements --accept-source-agreements --silent
     }
 }
-$fontFiles = @(
-    (Get-ChildItem -LiteralPath (Join-Path $env:WINDIR 'Fonts') -Filter '*JetBrains*' -ErrorAction SilentlyContinue),
-    (Get-ChildItem -LiteralPath (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts') -Filter '*JetBrains*' -ErrorAction SilentlyContinue)
-)
-if (-not $fontFiles) {
-    Write-Warning 'JetBrainsMono Nerd Font not found in the Windows font directories.'
-    Write-Warning 'Install it from https://www.nerdfonts.com/font-downloads (JetBrainsMono Nerd Font), then restart Emacs.'
+if (-not (Get-InstalledNerdFontFiles)) {
+    Write-Warning 'winget font install did not produce files; falling back to a per-user install.'
+    try { Install-NerdFontFromGitHub }
+    catch { Write-Warning "Font download failed: $($_.Exception.Message)" }
+}
+if (Get-InstalledNerdFontFiles) {
+    Write-Host '  JetBrainsMono Nerd Font is installed.'
 }
 else {
-    Write-Host '  JetBrainsMono Nerd Font is installed.'
+    Write-Warning 'JetBrainsMono Nerd Font could not be installed automatically.'
+    Write-Warning 'Download it from https://www.nerdfonts.com/font-downloads and install manually.'
 }
 
 Write-Step 'Done'

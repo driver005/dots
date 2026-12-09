@@ -76,7 +76,7 @@ files, not `.exe` binaries.
 - Managed PC: ask IT for an AppLocker/WDAC exception.
 ### Install the font manually
 
-If winget does not have the Nerd Font package:
+If winget does not have the Nerd Font package, the installer falls back to a per-user install (downloads JetBrainsMono from the Nerd Fonts release, copies it to `%LOCALAPPDATA%\Microsoft\Windows\Fonts`, registers it in HKCU). Manual fallback:
 
 <https://www.nerdfonts.com/font-downloads> → JetBrainsMono Nerd Font → install → select it in Windows Terminal.
 Doom on Windows uses `JetBrainsMono Nerd Font` for code and icons; the installer installs it via winget (`DEVCOM.JetBrainsMonoNerdFont`).
