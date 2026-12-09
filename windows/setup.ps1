@@ -519,5 +519,5 @@ If the profile is blocked by the execution policy:
   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 Linux-only pieces (kitty, systemd services, hibernation) are not
-installed here. Use WSL2 for those; see windows/README.md.
+installed here; they are not available on native Windows.
 '@ -ForegroundColor Green

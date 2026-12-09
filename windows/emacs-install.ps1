@@ -135,12 +135,12 @@ if ($sac -eq 1) {
         }
         catch {
             Write-Warning "Could not change Smart App Control: $($_.Exception.Message)"
-            Write-Warning 'It may be enforced by policy (Intune/AppLocker). Use WSL2 or contact IT.'
+            Write-Warning 'It may be enforced by policy (Intune/AppLocker); contact IT for an exception.'
         }
         return
     }
     Write-Warning 'Smart App Control is ON. It terminates unsigned Emacs binaries; Defender exclusions cannot bypass it.'
-    Write-Warning 'Either re-run this script as administrator with -DisableSmartAppControl, or run Emacs inside WSL2.'
+    Write-Warning 'Re-run this script as administrator with -DisableSmartAppControl to turn it off.'
     Write-Warning 'Doom setup continues, but runemacs.exe may keep getting shut down.'
 }
 
@@ -293,7 +293,7 @@ Daemon (optional; dm never uses it on Windows):
 
 If runemacs.exe is blocked ("Ein Teil dieser App wurde blockiert"), that is
 Windows Smart App Control, not Doom. Exclusions cannot bypass it; turn SAC
-off or run Emacs under WSL2.
+off (admin + reboot).
 
 If PowerShell blocks the profile ("running scripts is disabled"), allow
 local scripts once:

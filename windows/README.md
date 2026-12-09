@@ -1,9 +1,6 @@
 # Windows
 
-Two supported paths:
-
-1. **Native Windows** — Neovim, Emacs/Doom, Nushell, Starship, Windows Terminal, fzf/rg/fd/zoxide.
-2. **WSL2** — full Linux parity, including kitty, systemd services and the hibernation setup.
+Supported path: native Windows — Neovim, Emacs/Doom, Nushell, Starship, Windows Terminal, fzf/rg/fd/zoxide.
 
 ## Native Windows
 
@@ -77,20 +74,6 @@ Get-MpComputerStatus | Select-Object SmartAppControlState, SmartAppControlExpira
 There is no per-app allow list. `Unblock-File` only helps downloaded script
 files, not `.exe` binaries.
 - Managed PC: ask IT for an AppLocker/WDAC exception.
-- Alternative: run Emacs on a remote Linux host over SSH (no WSL, no SAC change):
-
-```powershell
-pwsh -ExecutionPolicy Bypass -File .\windows\remote-emacs-install.ps1 -HostName me@linux-box
-# then, in a new terminal:
-remacs        # terminal Emacs
-remacs-gui    # GUI Emacs via X11 forwarding (signed X server required)
-```
-
-Only signed Windows binaries are involved (OpenSSH client, Windows Terminal),
-so Smart App Control does not block anything. Emacs runs on the Linux machine.
-For `remacs-gui`, use a signed X server such as MobaXterm or X410; VcXsrv is
-unsigned and may itself be blocked.
-
 ### Install the font manually
 
 If winget does not have the Nerd Font package:
@@ -111,24 +94,4 @@ Doom on Windows uses `JetBrainsMono Nerd Font` for code and icons; the installer
 - `hypernation/` (NVIDIA/ZRAM/Btrfs hibernation).
 - pacman update hook.
 
-For those, use WSL2.
-
-## WSL2
-
-```powershell
-wsl --install -d Ubuntu
-```
-
-Inside WSL:
-
-```bash
-git clone <this-repo> ~/dots
-cd ~/dots
-./setup.sh
-```
-
-Then add a WSL profile in Windows Terminal (Settings → Add a new profile → Ubuntu). The native setup still gives you the same Neovim/Nushell configs on the Windows side; WSL gives the Linux-only services.
-
-## Line endings
-
-`.gitattributes` keeps shell scripts, Lua, Nushell, TOML and JSON as LF, and `.ps1` as CRLF, so the same checkout works in both places.
+Those are not available on native Windows.

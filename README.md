@@ -25,7 +25,7 @@ source ~/.bashrc
 
 # Run
 
-Linux (or WSL2):
+Linux:
 
 ```bash
 ./setup.sh
@@ -43,7 +43,7 @@ pwsh -ExecutionPolicy Bypass -File .\setup.ps1
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-See `windows/README.md` for flags and the list of Linux-only pieces. For full parity (kitty, systemd services, hibernation), use WSL2 and run `./setup.sh` inside it.
+See `windows/README.md` for flags and the list of Linux-only pieces. For full parity (kitty, systemd services, hibernation), run `./setup.sh` on a Linux machine.
 
 # Removing software
 
