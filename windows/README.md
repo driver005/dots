@@ -53,6 +53,17 @@ Removing software again (prompts first, `-All` removes this repo's packages):
 .\windows\remove-software.ps1 -All -DryRun
 ```
 
+### Smart App Control blocks Emacs
+
+If `runemacs.exe` is terminated and Windows Security shows “Ein Teil dieser App
+wurde blockiert”, Smart App Control is blocking the unsigned GNU Emacs build.
+Defender exclusions, `Unblock-File`, and this repo cannot bypass it.
+
+- Off: Windows Security → App & browser control → Smart App Control → Off.
+  This is one-way; re-enabling requires a Windows reset.
+- Managed PC: ask IT for an AppLocker/WDAC exception.
+- Alternative: run Emacs inside WSL2.
+
 ### Install the font manually
 
 If winget does not have the Nerd Font package:

@@ -94,6 +94,19 @@ if (-not $emacs) {
 $env:EMACS = $emacs
 Write-Host "  Emacs: $emacs"
 
+# Smart App Control terminates unsigned binaries regardless of Defender
+# exclusions. Report it before spending time on Doom setup.
+try {
+    $sac = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' `
+                -Name VerifiedAndReputablePolicyState -ErrorAction Stop).VerifiedAndReputablePolicyState
+}
+catch { $sac = 0 }
+if ($sac -eq 1) {
+    Write-Warning 'Smart App Control is ON. It terminates unsigned Emacs binaries and cannot be bypassed by exclusions or scripts.'
+    Write-Warning 'Disable it manually: Windows Security > App & browser control > Smart App Control > Off (one-way),'
+    Write-Warning 'or run Emacs inside WSL2 instead. Doom setup continues, but runemacs.exe may keep getting shut down.'
+}
+
 $emacsDir = Split-Path -Parent $emacs
 $runemacs = Join-Path $emacsDir 'runemacs.exe'
 if (-not (Test-Path -LiteralPath $runemacs)) { $runemacs = $emacs }
