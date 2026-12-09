@@ -77,7 +77,18 @@ Get-MpComputerStatus | Select-Object SmartAppControlState, SmartAppControlExpira
 There is no per-app allow list. `Unblock-File` only helps downloaded script
 files, not `.exe` binaries.
 - Managed PC: ask IT for an AppLocker/WDAC exception.
-- Alternative: run Emacs inside WSL2.
+- Alternative: run Emacs inside WSL2 (this is the only no-disable route):
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File .\windows\wsl-emacs-install.ps1
+# then, in a new terminal:
+wemacs        # GUI via WSLg
+wemacs-tui    # terminal Emacs
+```
+
+The script installs Emacs + Doom inside the WSL distro, links this repo's
+config into `~/.config/doom`, and adds the two shims. Smart App Control only
+inspects Windows executables, so Linux binaries inside WSL are unaffected.
 
 ### Install the font manually
 
