@@ -117,7 +117,7 @@ function Add-DefenderExclusions {
             Write-Warning "   could not exclude $path : $($_.Exception.Message)"
         }
     }
-    foreach ($process in 'emacs.exe', 'nvim.exe') {
+    foreach ($process in 'emacs.exe', 'runemacs.exe', 'emacsclient.exe', 'nvim.exe') {
         try {
             Add-MpPreference -ExclusionProcess $process -ErrorAction Stop
             Write-Host "   excluded process: $process"
@@ -461,7 +461,16 @@ if (-not $SkipDefenderExclusions) {
     $nvimCmd = Get-Command nvim.exe -ErrorAction SilentlyContinue
     if ($nvimCmd) { $nvimExe = $nvimCmd.Source }
     $emacsExe = Find-EmacsExe
-    Unblock-Binaries @($nvimExe, $emacsExe)
+    $unblock = @($nvimExe, $emacsExe)
+    if ($emacsExe) {
+        $emacsDir = Split-Path -Parent $emacsExe
+        $unblock += @(
+            (Join-Path $emacsDir 'runemacs.exe'),
+            (Join-Path $emacsDir 'emacsclient.exe'),
+            (Join-Path $emacsDir 'emacsclientw.exe')
+        )
+    }
+    Unblock-Binaries $unblock
 
     $excludePaths = @()
     if ($nvimExe) { $excludePaths += (Split-Path -Parent $nvimExe) }
