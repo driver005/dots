@@ -186,6 +186,20 @@ Write-Step 'Running doom sync (first run installs packages; can take minutes)'
 & (Join-Path $DoomCore 'bin\doom.ps1') sync
 if ($LASTEXITCODE -ne 0) { throw 'doom sync failed.' }
 
+# doom sync can finish without installing a GitHub-hosted package (network /
+# clone blocked). dape backs :tools debugger; retry its clone explicitly.
+$dapeRepo = Join-Path $DoomCore '.local\straight\repos\dape'
+if (-not (Test-Path -LiteralPath (Join-Path $dapeRepo 'dape.el'))) {
+    Write-Warning 'dape is missing after sync; cloning it directly and re-syncing.'
+    if (-not (Test-Path -LiteralPath $dapeRepo)) {
+        & git clone --depth 1 https://github.com/svaante/dape $dapeRepo
+    }
+    & (Join-Path $DoomCore 'bin\doom.ps1') sync
+    if (-not (Test-Path -LiteralPath (Join-Path $dapeRepo 'dape.el'))) {
+        Write-Warning 'dape still missing; :tools debugger will be unavailable until GitHub is reachable.'
+    }
+}
+
 Write-Step 'Installing nerd-icons fonts (best effort)'
 & $emacs --init-directory $DoomCore --batch --eval "(progn (require 'nerd-icons nil t) (when (fboundp 'nerd-icons-install-fonts) (nerd-icons-install-fonts t)))"
 if ($LASTEXITCODE -ne 0) {
@@ -215,6 +229,13 @@ Daemon control:
   emacsclient --eval "(kill-emacs)"      stop the running daemon
   emacs.exe --init-directory "%USERPROFILE%\.emacs.d" --daemon
                                          start it manually
+
+If PowerShell blocks the profile ("running scripts is disabled"), allow
+local scripts once:
+
+  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+  Unblock-File "$HOME\Documents\WindowsPowerShell\profile.ps1"
+  Unblock-File "$HOME\Documents\PowerShell\profile.ps1"
 
 If Emacs opens a vanilla splash screen, an old daemon or a competing
 config is still winning: kill the daemon, confirm only ~/.emacs.d exists,

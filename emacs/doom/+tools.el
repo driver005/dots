@@ -47,13 +47,16 @@
   (map! :map git-commit-mode-map "C-c C-g" #'magit-gptcommit-commit-accept)
   (add-hook 'git-commit-setup-hook #'magit-gptcommit-commit-accept))
 
-;; Debug Adapter Protocol for Emacs
-(use-package! dape
-  :config
-  (setq dape-buffer-window-arrangement 'right)
-  (add-hook 'kill-emacs-hook #'dape-breakpoint-save)
-  (add-hook 'after-init-hook #'dape-breakpoint-load)
-  (dape-breakpoint-global-mode 1))
+;; Debug Adapter Protocol for Emacs. Guarded/deferred: if the package failed
+;; to install (offline sync, clone blocked), startup must not abort.
+(when (locate-library "dape")
+  (use-package! dape
+    :defer t
+    :config
+    (setq dape-buffer-window-arrangement 'right)
+    (add-hook 'kill-emacs-hook #'dape-breakpoint-save)
+    (add-hook 'after-init-hook #'dape-breakpoint-load)
+    (dape-breakpoint-global-mode 1)))
 
 ;; Show dotfiles by default in Dired
 (after! dired

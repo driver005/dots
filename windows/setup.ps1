@@ -412,6 +412,9 @@ $profileTargets = @(
 foreach ($profileTarget in $profileTargets) {
     Set-DotLink -Source (Join-Path $RepoRoot 'windows\profile.ps1') `
         -Target $profileTarget
+    if (Test-Path -LiteralPath $profileTarget) {
+        Unblock-File -LiteralPath $profileTarget -ErrorAction SilentlyContinue
+    }
 }
 
 # Notes directory for tdo/NOTES_DIR.
@@ -497,6 +500,9 @@ Open a new terminal tab, then verify:
   emacs --version
   doom doctor
   dm            # Doom frame via emacsclient
+
+If the profile is blocked by the execution policy:
+  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 Linux-only pieces (kitty, systemd services, hibernation) are not
 installed here. Use WSL2 for those; see windows/README.md.
