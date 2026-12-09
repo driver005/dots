@@ -4,10 +4,10 @@
     Install Doom Emacs and link this repo's Doom config on native Windows.
 
 .DESCRIPTION
-    Uses the same layout as the Linux installer: Doom core lives in
-    ~\.emacs.doom.d, the private config is linked from this repo into
-    %APPDATA%\doom, and DOOMDIR points at it. The Windows build of Emacs is
-    installed by setup.ps1 (winget id GNU.Emacs).
+    Installs Doom into the standard location (~\.emacs.d) so plain `emacs`
+    loads it without --init-directory, links this repo's config into
+    %APPDATA%\doom, and points EMACSDIR/DOOMDIR at both. A previous
+    ~\.emacs.doom.d install is migrated automatically.
 
 .PARAMETER NoSync
     Clone/link only; do not run 'doom sync'.
@@ -22,7 +22,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$DoomCore = Join-Path $HOME '.emacs.doom.d'
+$DoomCore = Join-Path $HOME '.emacs.d'
+$LegacyCore = Join-Path $HOME '.emacs.doom.d'
 $DoomConfig = Join-Path $env:APPDATA 'doom'
 
 function Write-Step {
@@ -49,8 +50,6 @@ function Find-Emacs {
     $cmd = Get-Command emacs.exe -ErrorAction SilentlyContinue
     if ($cmd) { return $cmd.Source }
 
-    # winget installs GNU Emacs under Program Files (sometimes nested one
-    # level deeper); also check per-user installs.
     $roots = @(
         $env:ProgramFiles,
         ${env:ProgramFiles(x86)},
@@ -60,9 +59,7 @@ function Find-Emacs {
         if (-not $root -or -not (Test-Path -LiteralPath $root)) { continue }
         $dirs = Get-ChildItem -LiteralPath $root -Directory -Filter 'Emacs*' -ErrorAction SilentlyContinue
         foreach ($dir in $dirs) {
-            $candidates = @(
-                (Join-Path $dir.FullName 'bin\emacs.exe')
-            )
+            $candidates = @((Join-Path $dir.FullName 'bin\emacs.exe'))
             $candidates += Get-ChildItem -LiteralPath $dir.FullName -Directory -ErrorAction SilentlyContinue |
                 ForEach-Object { Join-Path $_.FullName 'bin\emacs.exe' }
             foreach ($candidate in $candidates) {
@@ -71,6 +68,20 @@ function Find-Emacs {
         }
     }
     return $null
+}
+
+function Test-DoomCore {
+    param([string]$Directory)
+    return (Test-Path -LiteralPath (Join-Path $Directory 'bin\doom')) -and
+           (Test-Path -LiteralPath (Join-Path $Directory 'lisp\doom.el'))
+}
+
+function Backup-Config {
+    param([string]$Path)
+    if (-not (Test-Path -LiteralPath $Path)) { return }
+    $backup = "$Path.bak.$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
+    Move-Item -LiteralPath $Path -Destination $backup
+    Write-Warning "Moved competing config $Path to $backup"
 }
 
 Write-Step 'Doom Emacs'
@@ -82,9 +93,21 @@ if (-not $emacs) {
 }
 $env:EMACS = $emacs
 Write-Host "  Emacs: $emacs"
-# The GNU Emacs installer does not reliably add its bin dir to PATH when run
-# silently through winget, which is why `emacs` is missing in new terminals.
-Add-ToUserPath (Split-Path -Parent $emacs)
+
+# ~/.emacs.d is the standard Doom location. Use it unless it already holds a
+# non-Doom config; migrate the old non-standard ~/.emacs.doom.d install.
+if (Test-Path -LiteralPath $DoomCore) {
+    if (-not (Test-DoomCore $DoomCore)) { Backup-Config $DoomCore }
+}
+if (-not (Test-Path -LiteralPath $DoomCore) -and (Test-Path -LiteralPath $LegacyCore)) {
+    Write-Step "Migrating $LegacyCore -> $DoomCore"
+    Move-Item -LiteralPath $LegacyCore -Destination $DoomCore
+}
+
+# Init files and the XDG config take precedence over ~/.emacs.d/init.el.
+foreach ($path in @((Join-Path $HOME '.emacs'), (Join-Path $HOME '.emacs.el'), (Join-Path $HOME '.config\emacs'))) {
+    Backup-Config $path
+}
 
 if (-not (Test-Path -LiteralPath $DoomCore)) {
     Write-Step "Cloning Doom core into $DoomCore"
@@ -95,22 +118,6 @@ else {
     Write-Step "Updating Doom core in $DoomCore"
     & git -C $DoomCore pull --ff-only
     if ($LASTEXITCODE -ne 0) { throw "Failed to update Doom Emacs in $DoomCore." }
-}
-
-# Emacs prefers ~/.emacs.d over --init-directory when no flag is given, and
-# Doom's doctor flags it as a competing config. Move it aside once, keeping a
-# backup, so launching plain `emacs` cannot load an old/foreign config.
-$conflicts = @(
-    (Join-Path $HOME '.emacs.d'),
-    (Join-Path $HOME '.config\emacs')
-)
-foreach ($conflict in $conflicts) {
-    if (-not (Test-Path -LiteralPath $conflict)) { continue }
-    $item = Get-Item -LiteralPath $conflict -Force
-    if ($item.LinkType) { continue }
-    $backup = "$conflict.bak.$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
-    Move-Item -LiteralPath $conflict -Destination $backup
-    Write-Warning "Moved conflicting config $conflict to $backup"
 }
 
 # Doom's module repo, matching the Linux layout ($DoomCore/sources/doom+).
@@ -135,7 +142,7 @@ Set-Content -Path (Join-Path $ShimDir 'doom.cmd') -Value $doomShim -Encoding ASC
 $dmShim = @"
 @echo off
 setlocal
-set "DOOM_INIT=%USERPROFILE%\.emacs.doom.d"
+set "DOOM_INIT=%USERPROFILE%\.emacs.d"
 emacsclient --eval "(+ 1 1)" >nul 2>&1
 if errorlevel 1 (
     emacs.exe --init-directory "%DOOM_INIT%" --daemon
@@ -145,6 +152,8 @@ emacsclient -c %*
 "@
 Set-Content -Path (Join-Path $ShimDir 'dm.cmd') -Value $dmShim -Encoding ASCII
 Add-ToUserPath $ShimDir
+Add-ToUserPath (Join-Path $DoomCore 'bin')
+Add-ToUserPath (Split-Path -Parent $emacs)
 
 Write-Step "Linking config: $DoomConfig -> $RepoRoot\emacs\doom"
 $source = Join-Path $RepoRoot 'emacs\doom'
@@ -161,9 +170,8 @@ if (Test-Path -LiteralPath $DoomConfig) {
 }
 New-Item -ItemType Junction -Path $DoomConfig -Target $source | Out-Null
 
-# Doom's CLI reads EMACSDIR/DOOMDIR. The core lives in a non-standard place
-# (~/.emacs.doom.d instead of ~/.config/emacs or ~/.emacs.d), so persist both;
-# tools that don't infer the location from the doom script path need them.
+# Doom reads EMACSDIR/DOOMDIR. Both are standard now, but persist them so
+# emacsclient and other tools never guess.
 $env:EMACSDIR = $DoomCore
 $env:DOOMDIR = $DoomConfig
 [Environment]::SetEnvironmentVariable('EMACSDIR', $DoomCore, 'User')
@@ -185,4 +193,5 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Step 'Done'
-Write-Host 'Start Emacs with: emacs.exe --init-directory %USERPROFILE%\.emacs.doom.d'
+Write-Host 'Start Emacs with: emacs.exe'
+Write-Host 'If an old daemon is still running: emacsclient --eval "(kill-emacs)" and retry.'

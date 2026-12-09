@@ -431,13 +431,13 @@ $emacsPath = Find-EmacsExe
 if ($emacsPath) { Add-ToUserPath (Split-Path -Parent $emacsPath) }
 else { Write-Warning 'emacs.exe not found; skipped PATH entry.' }
 
-$doomBin = Join-Path $HomeDir '.emacs.doom.d\bin'
+$doomBin = Join-Path $HomeDir '.emacs.d\bin'
 if (Test-Path -LiteralPath $doomBin) { Add-ToUserPath $doomBin }
 
-# Doom core is in a non-standard location (~/.emacs.doom.d). Persist both
+# Doom core lives in the standard ~/.emacs.d. Persist both
 # variables so anything that does not infer them from the doom script path
 # (emacsclient, doom doctor, older doom shims) still finds the install.
-$doomCoreDir = Join-Path $HomeDir '.emacs.doom.d'
+$doomCoreDir = Join-Path $HomeDir '.emacs.d'
 if (Test-Path -LiteralPath $doomCoreDir) {
     $doomUserDir = Join-Path $env:APPDATA 'doom'
     $env:EMACSDIR = $doomCoreDir
@@ -448,7 +448,7 @@ if (Test-Path -LiteralPath $doomCoreDir) {
     Write-Host "   DOOMDIR=$doomUserDir"
 }
 else {
-    Write-Warning 'Doom core (~/.emacs.doom.d) missing; skipped EMACSDIR/DOOMDIR.'
+    Write-Warning 'Doom core (~/.emacs.d) missing; skipped EMACSDIR/DOOMDIR.'
 }
 
 if (-not $SkipDefenderExclusions) {
