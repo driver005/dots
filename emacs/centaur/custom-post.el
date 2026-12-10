@@ -26,7 +26,8 @@
         (package-vc-install (cdr spec))
       (error (message "Centaur: failed to install %s: %s" (car spec) err)))))
 
-(dolist (file '("toggles"
+(dolist (file '("performance"
+                "toggles"
                 "lookup"
                 "keys"
                 "grammar"
