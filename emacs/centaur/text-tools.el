@@ -27,15 +27,27 @@
              string-inflection-upcase
              string-inflection-capitalize))
 
-(defvar +variants-map (make-sparse-keymap) "Rotate/inflect commands.")
-(global-set-key (kbd "C-c v") +variants-map)
+(defvar +variants-map (make-sparse-keymap) "Rotate/inflect submenus.")
+(defvar +rotate-map (make-sparse-keymap) "Rotate text.")
+(defvar +inflect-map (make-sparse-keymap) "Identifier inflection.")
 
-(define-key +variants-map (kbd "r") #'rotate-text)
-(define-key +variants-map (kbd "R") #'rotate-text-backward)
-(define-key +variants-map (kbd "c") #'string-inflection-cycle)
-(define-key +variants-map (kbd "a") #'string-inflection-camelcase)
-(define-key +variants-map (kbd "l") #'string-inflection-lower-camelcase)
-(define-key +variants-map (kbd "s") #'string-inflection-underscore)
-(define-key +variants-map (kbd "k") #'string-inflection-kebab-case)
-(define-key +variants-map (kbd "u") #'string-inflection-upcase)
-(define-key +variants-map (kbd "t") #'string-inflection-capitalize)
+(global-set-key (kbd "C-c v") +variants-map)
+(define-key +variants-map (kbd "r") +rotate-map)
+(define-key +variants-map (kbd "i") +inflect-map)
+
+(define-key +rotate-map (kbd "f") #'rotate-text)
+(define-key +rotate-map (kbd "b") #'rotate-text-backward)
+
+(define-key +inflect-map (kbd "c") #'string-inflection-cycle)
+(define-key +inflect-map (kbd "a") #'string-inflection-camelcase)
+(define-key +inflect-map (kbd "l") #'string-inflection-lower-camelcase)
+(define-key +inflect-map (kbd "s") #'string-inflection-underscore)
+(define-key +inflect-map (kbd "k") #'string-inflection-kebab-case)
+(define-key +inflect-map (kbd "u") #'string-inflection-upcase)
+(define-key +inflect-map (kbd "t") #'string-inflection-capitalize)
+
+(with-eval-after-load 'which-key
+  (which-key-add-key-based-replacements
+    "C-c v" "variants"
+    "C-c v r" "rotate text"
+    "C-c v i" "inflect identifier"))
