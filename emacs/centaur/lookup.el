@@ -47,4 +47,9 @@ With prefix argument, prompt for the provider instead of reusing the last."
                      +lookup-last-provider)))
     (+lookup/online query provider)))
 
+(defun +lookup/online-select-provider ()
+  "Look up the symbol at point, prompting for the provider."
+  (interactive)
+  (+lookup/online-at-point t))
+
 (provide 'lookup)

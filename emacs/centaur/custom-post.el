@@ -32,6 +32,7 @@
                 "keys"
                 "grammar"
                 "text-tools"
+                "keymap-help"
                 "ai/ellama"
                 "ai/agent"
                 "ai/agent-dashboard"
