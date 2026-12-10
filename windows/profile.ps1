@@ -65,10 +65,4 @@ if (Test-Path -LiteralPath $secrets) {
 }
 
 # --- Emacs ---------------------------------------------------------------
-function dm {
-    $emacsCmd = Get-Command emacs.exe -ErrorAction SilentlyContinue
-    if (-not $emacsCmd) { return }
-    $runemacs = Join-Path (Split-Path -Parent $emacsCmd.Source) 'runemacs.exe'
-    if (-not (Test-Path -LiteralPath $runemacs)) { $runemacs = $emacsCmd.Source }
-    Start-Process $runemacs @args
-}
+# Shortcuts live in ~/.local/bin as em.cmd, emt.cmd and ec.cmd.

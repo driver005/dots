@@ -136,20 +136,36 @@ $emacsDir = Split-Path -Parent $emacs
 $runemacs = Join-Path $emacsDir 'runemacs.exe'
 if (-not (Test-Path -LiteralPath $runemacs)) { $runemacs = $emacs }
 
-$dmShim = @"
+$emShim = @"
 @echo off
 start "" "$runemacs" %*
 "@
-Set-Content -Path (Join-Path $ShimDir 'dm.cmd') -Value $dmShim -Encoding ASCII
-Remove-Item -LiteralPath (Join-Path $ShimDir 'doom.cmd') -Force -ErrorAction SilentlyContinue
+Set-Content -Path (Join-Path $ShimDir 'em.cmd') -Value $emShim -Encoding ASCII
+
+$emtShim = @"
+@echo off
+"$emacs" -nw %*
+"@
+Set-Content -Path (Join-Path $ShimDir 'emt.cmd') -Value $emtShim -Encoding ASCII
+
+$ecShim = @"
+@echo off
+emacsclient -c %*
+"@
+Set-Content -Path (Join-Path $ShimDir 'ec.cmd') -Value $ecShim -Encoding ASCII
+
+foreach ($old in 'dm.cmd', 'doom.cmd') {
+    Remove-Item -LiteralPath (Join-Path $ShimDir $old) -Force -ErrorAction SilentlyContinue
+}
 Add-ToUserPath $ShimDir
 
 Write-Step 'Done'
 Write-Host @'
 Centaur is installed in %USERPROFILE%\.emacs.d.
 
-  emacs        start Emacs
-  dm           start Emacs via runemacs (no console)
+  em           start Emacs via runemacs (no console)
+  emt          terminal Emacs
+  ec           emacsclient frame (after M-x server-start)
 
 First launch may still install a few packages. Configuration lives in
 dots\emacs\centaur (custom.el, custom-post.el, keys.el, ai/, extra.el).

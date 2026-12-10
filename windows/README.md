@@ -23,7 +23,7 @@ The script:
 - links `nvim`, `starship`, the Nushell configs and the Centaur config (`~/.emacs.d/centaur`) into the paths the Windows builds expect,
 - adds Neovim and Emacs to the user PATH, so `nvim`, `emacs` and `runemacs` work in new terminals,
 - installs Centaur into `~\.emacs.d`, links `dots\emacs\centaur` and runs a first batch init so packages install,
-- writes a `dm.cmd` shim into `~\.local\bin` that starts `runemacs.exe` (no daemon),
+- writes `em.cmd` (runemacs), `emt.cmd` (terminal Emacs) and `ec.cmd` (emacsclient frame) into `~\.local\bin`,
 - adds Defender exclusions for `nvim.exe` and `emacs.exe` (paths + processes) and unblocks both binaries; needs an admin shell (`-SkipDefenderExclusions` opts out),
 - links `windows/profile.ps1` to `$PROFILE.CurrentUserAllHosts`,
 - adds a Catppuccin scheme plus `Nushell (dots)` and `PowerShell 7 (dots)` profiles to Windows Terminal,

@@ -65,6 +65,6 @@ Write-Step 'Done'
 Write-Host @'
 Centaur and its packages are up to date.
 
-  emacs        start Emacs
-  dm           start Emacs via runemacs
+  em           start Emacs via runemacs
+  emt          terminal Emacs
 '@ -ForegroundColor Green

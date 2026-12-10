@@ -493,7 +493,7 @@ Open a new terminal tab, then verify:
   nvim          # then :checkhealth
   emacs --version
   emacs         # first start may install remaining packages
-  dm            # Emacs via runemacs
+  em            # Emacs via runemacs
 
 Update Centaur later:
   pwsh -ExecutionPolicy Bypass -File .\windows\emacs-update.ps1

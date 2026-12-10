@@ -54,6 +54,19 @@ echo "==> nerd-icons fonts"
 emacs --batch --eval "(progn (require 'nerd-icons nil t) (when (fboundp 'nerd-icons-install-fonts) (nerd-icons-install-fonts t)))" || \
     echo "Font install failed; run M-x nerd-icons-install-fonts inside Emacs."
 
+echo "==> shell shortcuts (ec, et, ee, em)"
+ALIAS_MARKER="# centaur-install.sh: emacs shortcuts"
+ALIAS_BLOCK="$ALIAS_MARKER
+alias em='emacs'
+alias ec='emacsclient -c'
+alias et='emacsclient -t'
+alias ee='emacsclient -e'"
+for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
+    if [ -e "$rc" ] && ! grep -qF "$ALIAS_MARKER" "$rc"; then
+        printf '\n%s\n' "$ALIAS_BLOCK" >> "$rc"
+    fi
+done
+
 echo
 echo "Centaur installed in $EMACS_DIR."
-echo "Start Emacs with: emacs"
+echo "Start Emacs with: emacs  (or ec for a client frame)"
