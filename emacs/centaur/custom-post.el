@@ -26,7 +26,10 @@
       (error (message "Centaur: failed to install %s: %s" (car spec) err)))))
 
 (dolist (file '("toggles"
+                "lookup"
                 "keys"
+                "parens"
+                "grammar"
                 "ai/ellama"
                 "ai/agent"
                 "ai/agent-dashboard"

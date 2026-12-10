@@ -136,6 +136,8 @@
 (define-key +ai-map (kbd "k") #'ellama-ask-about)
 (define-key +ai-map (kbd "t") #'tabby-menu)
 (define-key +ai-map (kbd "g") #'magit-gptcommit-generate)
+(define-key +ai-map (kbd "o") #'+lookup/online-at-point)
+(define-key +ai-map (kbd "O") (lambda () (interactive) (+lookup/online-at-point t)))
 
 ;; Accept AI commit message in the commit buffer.
 (with-eval-after-load 'git-commit
