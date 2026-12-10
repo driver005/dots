@@ -19,7 +19,8 @@
 (require 'package-vc nil t)
 (dolist (spec '((tabby . "https://github.com/alan-w-255/tabby.el")
                 (agent-shell-dashboard
-                 . "https://github.com/wandersoncferreira/agent-shell-dashboard")))
+                 . "https://github.com/wandersoncferreira/agent-shell-dashboard")
+                (rotate-text . "https://github.com/debug-ito/rotate-text.el")))
   (unless (package-installed-p (car spec))
     (condition-case err
         (package-vc-install (cdr spec))
@@ -29,6 +30,7 @@
                 "lookup"
                 "keys"
                 "grammar"
+                "text-tools"
                 "ai/ellama"
                 "ai/agent"
                 "ai/agent-dashboard"

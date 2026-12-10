@@ -66,7 +66,8 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(package-vc-selected-packages
-   '((agent-shell-dashboard :vc-backend Git :url
+   '((rotate-text :vc-backend Git :url "https://github.com/debug-ito/rotate-text.el")
+     (agent-shell-dashboard :vc-backend Git :url
        "https://github.com/wandersoncferreira/agent-shell-dashboard")
      (tabby :vc-backend Git :url "https://github.com/alan-w-255/tabby.el"))))
 (custom-set-faces
