@@ -28,7 +28,6 @@
 (dolist (file '("toggles"
                 "lookup"
                 "keys"
-                "parens"
                 "grammar"
                 "ai/ellama"
                 "ai/agent"
