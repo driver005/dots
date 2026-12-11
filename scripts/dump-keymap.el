@@ -309,6 +309,7 @@
               "- `C-h b`: every binding in the current buffer.\n"
               "- `C-c K`: searchable binding list for the current buffer.\n"
               "- `SPC ?`: Meow cheat sheet.\n"
+              "- Exhaustive 8-context dump: `KEYMAP.full.md` (792 KB).\n"
               "- Regenerate this file: `emacsclient --eval '(load \"scripts/dump-keymap.el\")'`.\n")
       (write-region (point-min) (point-max) file nil 'silent)
       (message "Wrote %s" file))))

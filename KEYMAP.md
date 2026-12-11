@@ -631,4 +631,5 @@ cuts it. `i` enters insert state; `ESC` returns to normal.
 - `C-h b`: every binding in the current buffer.
 - `C-c K`: searchable binding list for the current buffer.
 - `SPC ?`: Meow cheat sheet.
+- Exhaustive 8-context dump: `KEYMAP.full.md` (792 KB).
 - Regenerate this file: `emacsclient --eval '(load "scripts/dump-keymap.el")'`.
