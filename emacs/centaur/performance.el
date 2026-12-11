@@ -62,6 +62,18 @@
 
 (advice-add 'set-auto-mode :around #'+perf-large-file-auto-mode-a)
 
+;; Centaur auto-starts Eglot in every prog-mode buffer. jdtls on a Gradle
+;; workspace imports every project and floods Emacs; make Java/LSP manual.
+(defun +perf-eglot-auto-skip-p ()
+  (or (+perf-large-file-p)
+      (derived-mode-p 'java-mode 'java-ts-mode)))
+
+(defun +perf-eglot-ensure-a (orig)
+  (unless (+perf-eglot-auto-skip-p)
+    (funcall orig)))
+
+(advice-add 'eglot-ensure :around #'+perf-eglot-ensure-a)
+
 ;; Long/minified lines stall font-lock and cursor movement.
 (setq so-long-threshold 2000
       so-long-max-lines 100)
