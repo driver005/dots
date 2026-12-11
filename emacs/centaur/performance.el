@@ -37,10 +37,30 @@
 (setq jit-lock-defer-time 0.1
       jit-lock-chunk-size 4096)
 
-;; Generated keymap dumps are huge (KEYMAP.full.md ~800 KB); opening them in
-;; markdown-mode starts marksman/Eglot and font-lock over tens of thousands of
-;; lines. Keep them as plain text.
-(add-to-list 'auto-mode-alist '("\\`KEYMAP\\(\\.full\\)?\\.md\\'" . fundamental-mode))
+;; Large files: skip their major mode entirely (no font-lock, Eglot, marksman,
+;; Tabby, flyspell, line numbers). The keymap dumps are the common case.
+(defconst +perf-large-file-threshold (* 512 1024)
+  "Files larger than this open in `fundamental-mode'.")
+
+(defun +perf-large-file-p ()
+  (and buffer-file-name
+       (> (or (file-attribute-size (file-attributes buffer-file-name)) 0)
+          +perf-large-file-threshold)))
+
+(defun +perf-large-file-auto-mode-a (orig)
+  "Use `fundamental-mode' for large files, skipping mode-specific setup."
+  (if (+perf-large-file-p)
+      (progn
+        (fundamental-mode)
+        (font-lock-mode -1)
+        (when (bound-and-true-p flyspell-mode) (flyspell-mode -1))
+        (when (bound-and-true-p display-line-numbers-mode)
+          (display-line-numbers-mode -1))
+        (message "Large file (%d KB): opened in fundamental-mode"
+                 (/ (buffer-size) 1024)))
+    (funcall orig)))
+
+(advice-add 'set-auto-mode :around #'+perf-large-file-auto-mode-a)
 
 ;; Long/minified lines stall font-lock and cursor movement.
 (setq so-long-threshold 2000
