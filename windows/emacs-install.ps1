@@ -21,8 +21,27 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$EmacsDir = Join-Path $HOME '.emacs.d'
-$DoomLegacy = Join-Path $HOME '.emacs.doom.d'
+$UserHome = if ($HOME) { $HOME } else { $env:USERPROFILE }
+$EmacsDir = Join-Path $UserHome '.emacs.d'
+$DoomLegacy = Join-Path $UserHome '.emacs.doom.d'
+
+# Windows Emacs uses HOME, not USERPROFILE, to find ~/.emacs.d. Persist it or
+# GUI launches from the Start Menu load %APPDATA%\.emacs.d instead.
+$env:HOME = $UserHome
+[Environment]::SetEnvironmentVariable('HOME', $UserHome, 'User')
+
+function Find-Git {
+    $cmd = Get-Command git.exe -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $candidates = @(
+        (Join-Path $env:ProgramFiles 'Git\cmd\git.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Programs\Git\cmd\git.exe')
+    )
+    foreach ($c in $candidates) {
+        if ($c -and (Test-Path -LiteralPath $c)) { return $c }
+    }
+    return $null
+}
 
 function Write-Step {
     param([string]$Message)
@@ -87,6 +106,12 @@ if (-not $emacs) {
 Write-Host "  Emacs: $emacs"
 Add-ToUserPath (Split-Path -Parent $emacs)
 
+$git = Find-Git
+if (-not $git) {
+    Write-Warning 'git.exe not found. Install it with: winget install --id Git.Git -e'
+    return
+}
+
 if (Test-Path -LiteralPath $DoomLegacy) {
     $backup = "$DoomLegacy.bak.$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
     Move-Item -LiteralPath $DoomLegacy -Destination $backup
@@ -95,14 +120,14 @@ if (Test-Path -LiteralPath $DoomLegacy) {
 
 Write-Step 'Centaur core'
 if (Test-Path -LiteralPath (Join-Path $EmacsDir '.git')) {
-    & git -C $EmacsDir pull --ff-only
+    & $git -C $EmacsDir pull --ff-only
     if ($LASTEXITCODE -ne 0) { throw 'Failed to update Centaur.' }
 }
 else {
     if (Test-Path -LiteralPath $EmacsDir) {
         Move-Item -LiteralPath $EmacsDir -Destination "$EmacsDir.bak.$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
     }
-    & git clone --depth 1 https://github.com/seagle0128/.emacs.d.git $EmacsDir
+    & $git clone --depth 1 https://github.com/seagle0128/.emacs.d.git $EmacsDir
     if ($LASTEXITCODE -ne 0) { throw 'Failed to clone Centaur.' }
 }
 
@@ -111,14 +136,23 @@ New-Item -ItemType Directory -Force -Path (Join-Path $EmacsDir 'site-lisp') | Ou
 Write-Step 'Linking repo config'
 $centaurDir = Join-Path $EmacsDir 'centaur'
 if (Test-Path -LiteralPath $centaurDir) { Remove-Item -LiteralPath $centaurDir -Recurse -Force }
-New-Item -ItemType Junction -Path $centaurDir -Target (Join-Path $RepoRoot 'emacs\centaur') | Out-Null
+try {
+    New-Item -ItemType Junction -Path $centaurDir -Target (Join-Path $RepoRoot 'emacs\centaur') -ErrorAction Stop | Out-Null
+}
+catch {
+    # Junction can fail across volumes or without privileges; copy instead.
+    Copy-Item -LiteralPath (Join-Path $RepoRoot 'emacs\centaur') -Destination $centaurDir -Recurse -Force
+}
 Link-File (Join-Path $RepoRoot 'emacs\centaur\custom.el') (Join-Path $EmacsDir 'custom.el')
 Link-File (Join-Path $RepoRoot 'emacs\centaur\custom-post.el') (Join-Path $EmacsDir 'custom-post.el')
 
 Write-Step 'First init (installs packages; can take minutes)'
-$env:HOME = $HOME
-& $emacs --batch --eval '(princ "centaur init ok\n")'
-if ($LASTEXITCODE -ne 0) { throw 'Centaur init failed.' }
+$initLog = Join-Path $UserHome 'centaur-init.log'
+& $emacs --batch --eval '(princ "centaur init ok\n")' 2>&1 |
+    Tee-Object -FilePath $initLog
+if ($LASTEXITCODE -ne 0) {
+    throw "Centaur init failed. See $initLog for the full error."
+}
 
 if (-not $NoPackages) {
     Write-Step 'Ensuring the Nerd Font is installed'
