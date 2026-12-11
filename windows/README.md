@@ -66,12 +66,6 @@ Defender exclusions, `Unblock-File`, and this repo cannot bypass it.
 - Off via UI: Windows Security → App & browser control → Smart App Control → Off.
   On Windows 11 builds with the April 2026 update or later, this can be turned
   back on without a reset; older builds required a reset.
-- Off via installer (admin; runs `CiTool.exe -r` so it applies immediately):
-
-```powershell
-pwsh -ExecutionPolicy Bypass -File .\windows\setup.ps1 -DisableSmartAppControl
-```
-
 - Check the state:
 
 ```powershell

@@ -14,17 +14,10 @@
         (expand-file-name "centaur" dir)
       dir)))
 
-;; GitHub-only packages: let Emacs' package system install them (package-vc,
-;; Emacs 29+) instead of shell-cloning into site-lisp.
-(require 'package-vc nil t)
-(dolist (spec '((tabby . "https://github.com/alan-w-255/tabby.el")
-                (agent-shell-dashboard
-                 . "https://github.com/wandersoncferreira/agent-shell-dashboard")
-                (rotate-text . "https://github.com/debug-ito/rotate-text.el")))
-  (unless (package-installed-p (car spec))
-    (condition-case err
-        (package-vc-install (cdr spec))
-      (error (message "Centaur: failed to install %s: %s" (car spec) err)))))
+;; Third-party packages are installed by Centaur / the package system, never
+;; from this file at startup. GitHub-only ones (tabby, agent-shell-dashboard,
+;; rotate-text) are declared in `package-vc-selected-packages' in custom.el;
+;; `M-x package-vc-install-selected-packages' installs them on demand.
 
 (dolist (file '("performance"
                 "toggles"

@@ -28,10 +28,6 @@
 .PARAMETER SkipDefenderExclusions
     Do not add Windows Defender exclusions or unblock the Neovim/Emacs binaries.
 
-.PARAMETER DisableSmartAppControl
-    Turn Smart App Control off (admin + reboot required, one-way) so unsigned
-    Emacs binaries can run.
-
 .EXAMPLE
     pwsh -ExecutionPolicy Bypass -File .\windows\setup.ps1
 
@@ -45,8 +41,7 @@ param(
     [switch]$CopyConfigs,
     [switch]$SyncPlugins,
     [switch]$SkipEmacs,
-    [switch]$SkipDefenderExclusions,
-    [switch]$DisableSmartAppControl
+    [switch]$SkipDefenderExclusions
 )
 
 $ErrorActionPreference = 'Stop'
@@ -139,21 +134,6 @@ function Unblock-Binaries {
         if ($path -and (Test-Path -LiteralPath $path)) {
             try { Unblock-File -LiteralPath $path -ErrorAction Stop } catch { }
         }
-    }
-}
-
-function Show-SmartAppControlStatus {
-    $key = 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy'
-    try {
-        $state = (Get-ItemProperty -Path $key -Name VerifiedAndReputablePolicyState -ErrorAction Stop).VerifiedAndReputablePolicyState
-    }
-    catch {
-        return
-    }
-    switch ($state) {
-        1 { Write-Warning 'Smart App Control is ON. Defender exclusions do NOT bypass it; only signed apps or turning it off will.' }
-        2 { Write-Host '   Smart App Control: evaluation mode' }
-        default { Write-Host '   Smart App Control: off' }
     }
 }
 
@@ -427,7 +407,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $HomeDir 'notes') | Out-Nul
 
 if (-not $SkipEmacs) {
     Write-Step 'Installing Centaur Emacs'
-    & (Join-Path $PSScriptRoot 'emacs-install.ps1') -DisableSmartAppControl:$DisableSmartAppControl
+    & (Join-Path $PSScriptRoot 'emacs-install.ps1')
 }
 
 Write-Step 'Adding Neovim and Emacs to PATH'
@@ -441,7 +421,6 @@ else { Write-Warning 'emacs.exe not found; skipped PATH entry.' }
 
 if (-not $SkipDefenderExclusions) {
     Write-Step 'Defender exclusions for Neovim and Emacs'
-    Show-SmartAppControlStatus
     $nvimExe = $null
     $nvimCmd = Get-Command nvim.exe -ErrorAction SilentlyContinue
     if ($nvimCmd) { $nvimExe = $nvimCmd.Source }
