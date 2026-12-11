@@ -37,6 +37,11 @@
 (setq jit-lock-defer-time 0.1
       jit-lock-chunk-size 4096)
 
+;; Generated keymap dumps are huge (KEYMAP.full.md ~800 KB); opening them in
+;; markdown-mode starts marksman/Eglot and font-lock over tens of thousands of
+;; lines. Keep them as plain text.
+(add-to-list 'auto-mode-alist '("\\`KEYMAP\\(\\.full\\)?\\.md\\'" . fundamental-mode))
+
 ;; Long/minified lines stall font-lock and cursor movement.
 (setq so-long-threshold 2000
       so-long-max-lines 100)
