@@ -2,7 +2,7 @@
 
 Only non-mode-specific bindings: what works in every buffer, from this
 config. No org, magit, prog-mode or other mode keys. Meow normal-state
-keys live in `KEYMAP.md`.
+keys live in `KEYMAP.md`. Mode keys live in `KEYMAP.modes.md`.
 
 Verified against the running Emacs 31.1 daemon on 2026-12-12.
 

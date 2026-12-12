@@ -628,6 +628,7 @@ cuts it. `i` enters insert state; `ESC` returns to normal.
 ## Discovery
 
 - Global-only cheat sheet (no mode keys): `KEYMAP.global.md`.
+- Mode-only cheat sheet (org, dired, magit, …): `KEYMAP.modes.md`.
 - `C-h k` then a key: full documentation for that flow.
 - `C-h b`: every binding in the current buffer.
 - `C-c K`: searchable binding list for the current buffer.
