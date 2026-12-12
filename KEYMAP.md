@@ -348,6 +348,7 @@ cuts it. `i` enters insert state; `ESC` returns to normal.
 | `O` | Select up to the enclosing block |
 | `Q` | Jump to a line |
 | `R` | Swap selection with register |
+| `S` | Delete the active selection without adding it to the kill ring. |
 | `SPC` | Open the Ctrl keypad |
 | `U` | Undo inside the selection |
 | `W` | Select the current symbol |
@@ -408,29 +409,16 @@ cuts it. `i` enters insert state; `ESC` returns to normal.
 | `+` | Increase the context for diff hunks by COUNT lines. |
 | `-` | Decrease the context for diff hunks by COUNT lines. |
 | `-` | Begin a negative numeric argument for the next command. |
-| `-` | Begin a negative numeric argument for the next command. |
 | `0` | Reset context for diff hunks to the default height. |
 | `0` | Part of the numeric argument for the next command. |
-| `0` | Part of the numeric argument for the next command. |
 | `1` | Show surrounding sections on first level. |
-| `1` | Part of the numeric argument for the next command. |
 | `2` | Show surrounding sections up to second level. |
-| `2` | Part of the numeric argument for the next command. |
 | `3` | Show surrounding sections up to third level. |
-| `3` | Part of the numeric argument for the next command. |
 | `4` | Show surrounding sections up to fourth level. |
-| `4` | Part of the numeric argument for the next command. |
-| `5` | Part of the numeric argument for the next command. |
 | `5..9` | Part of the numeric argument for the next command. |
-| `6` | Part of the numeric argument for the next command. |
-| `7` | Part of the numeric argument for the next command. |
-| `8` | Part of the numeric argument for the next command. |
-| `9` | Part of the numeric argument for the next command. |
 | `:` | Execute COMMAND asynchronously; display output. |
 | `>` | Magit Sparse Checkout |
-| `>` | Jump to end of buffer |
 | `?` | Invoke a Magit command from a list of available commands. |
-| `?` | Describe the current modes and keys |
 | `A` | Apply or transplant commits. |
 | `B` | Narrow in on the commit that introduced a bug. |
 | `C` | Clone a repository. |
@@ -439,7 +427,6 @@ cuts it. `i` enters insert state; `ESC` returns to normal.
 | `C-w` | Save the value of the current section for later use. |
 | `D` | Change the arguments used for the diff(s) in the current buffer. |
 | `DEL` | Update the commit or diff buffer for the thing at point. |
-| `DEL` | Scroll text of selected window down ARG lines; or near full screen if no ARG. |
 | `E` | Magit Ediff |
 | `F` | Pull |
 | `G` | Refresh all buffers belonging to the current repository. |
@@ -459,9 +446,7 @@ cuts it. `i` enters insert state; `ESC` returns to normal.
 | `RET` | This is a placeholder command, which may signal an error if called. |
 | `S` | Stage all modified tracked files |
 | `S-SPC` | Update the commit or diff buffer for the thing at point. |
-| `S-SPC` | Scroll text of selected window down ARG lines; or near full screen if no ARG. |
 | `SPC` | Update the commit or diff buffer for the thing at point. |
-| `SPC` | Scroll text of selected window upward ARG lines; or near full screen if no ARG. |
 | `T` | Edit notes attached to commits. |
 | `TAB` | Toggle visibility of the body of the current section. |
 | `U` | Unstage everything |
@@ -478,9 +463,7 @@ cuts it. `i` enters insert state; `ESC` returns to normal.
 | `e` | Magit Ediff Dwim |
 | `f` | Fetch from another repository. |
 | `g` | Refresh some buffers belonging to the current repository. |
-| `g` | Replace current buffer text with the text of the visited file on disk. |
 | `h` | Invoke a Magit command from a list of available commands. |
-| `h` | Describe the current modes and keys |
 | `i` | Magit Gitignore |
 | `j` | Show the status of the current Git repository, maybe without refreshing. |
 | `k` | This is a placeholder command, which signals an error if called. |
@@ -490,7 +473,6 @@ cuts it. `i` enters insert state; `ESC` returns to normal.
 | `o` | Act on a submodule. |
 | `p` | Move to the beginning of the current or the previous visible section. |
 | `q` | Bury or kill the current buffer. |
-| `q` | Quit WINDOW and bury its buffer. |
 | `r` | Transplant commits and/or modify existing commits. |
 | `s` | Stage the file or hunk at point |
 | `t` | Create or delete a tag. |
@@ -509,7 +491,6 @@ cuts it. `i` enters insert state; `ESC` returns to normal.
 | `C-'` | Cycle through the files in `org-agenda-files'. |
 | `C-,` | Cycle through the files in `org-agenda-files'. |
 | `C-<return>` | Insert heading with `org-insert-heading-respect-content' set to t. |
-| `C-<return>` | Call the body in the "rect-hydra" hydra. |
 | `C-M-S-<left>` | Decrement the number at point. |
 | `C-M-S-<right>` | Increment the number at point. |
 | `C-S-<down>` | Change timestamps synchronously down in CLOCK log lines. |
@@ -588,7 +569,6 @@ cuts it. `i` enters insert state; `ESC` returns to normal.
 | `Q` | Replace matches of FROM with TO, in all marked files. |
 | `R` | Rename/move marked files |
 | `RET` | In Dired, visit the file or directory named on this line. |
-| `S` | Sort Dired buffer. |
 | `S-SPC` | Move up ARG lines, then position at filename. |
 | `S-SPC` | Scroll text of selected window down ARG lines; or near full screen if no ARG. |
 | `SPC` | Move down ARG lines, then position at filename. |
@@ -627,8 +607,6 @@ cuts it. `i` enters insert state; `ESC` returns to normal.
 
 ## Discovery
 
-- Global-only cheat sheet (no mode keys): `KEYMAP.global.md`.
-- Mode-only cheat sheet (org, dired, magit, …): `KEYMAP.modes.md`.
 - `C-h k` then a key: full documentation for that flow.
 - `C-h b`: every binding in the current buffer.
 - `C-c K`: searchable binding list for the current buffer.

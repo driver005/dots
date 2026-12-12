@@ -9,6 +9,15 @@
   (setq meow-cheatsheet-layout meow-cheatsheet-layout-qwerty
         meow-keypad-leader-dispatch "C-c"
         meow-keypad-message t)
+  (defun +meow-delete-selection ()
+    "Delete the active selection without adding it to the kill ring.
+With no selection, delete the character at point like `meow-delete'."
+    (interactive)
+    (if (region-active-p)
+        (progn
+          (delete-region (region-beginning) (region-end))
+          (meow-cancel-selection))
+      (meow-delete)))
   (defun +meow-setup ()
     "QWERTY layout from Meow's KEYBINDING_QWERTY plus local extras."
     (meow-motion-define-key
@@ -77,6 +86,7 @@
      '("r" . meow-replace)
      '("R" . meow-swap-grab)
      '("s" . meow-kill)
+     '("S" . +meow-delete-selection)
      '("t" . meow-till)
      '("u" . meow-undo)
      '("U" . meow-undo-in-selection)
