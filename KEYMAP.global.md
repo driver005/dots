@@ -17,6 +17,12 @@ opens. Verified against the running Emacs 31.1 daemon on
 | `SPC f` | not `C-x`: keypad leader dispatch is `C-c`, so this is `C-c f` |
 | `g` | in Meow normal state, cancel selection |
 
+Ctrl chords that Meow normal state replaces are omitted from the
+global tables. Replacements: `C-f`→`l`, `C-b`→`h`, `C-n`→`j`,
+`C-p`→`k`, `C-k`→`x` then `s`, `C-w`→`s`, `C-y`→`p`, `C-o`→`A`/`I`,
+`C-d`→`d`, `C-/`→`u`, `C-_`→`u`, `C-SPC`→selection motions.
+`C-x`, `C-c`, `C-h` are prefixes and stay.
+
 A prefix key only opens a menu; tables always show the full flow.
 `SPC x` and `SPC <other-key>` differ: `x`, `c`, `h` are keypad
 start keys for `C-x`, `C-c`, `C-h`; everything else is `C-c <key>`.
@@ -46,11 +52,7 @@ start keys for `C-x`, `C-c`, `C-h`; everything else is `C-c <key>`.
 
 | Keys | Command | Really opens |
 | --- | --- | --- |
-| `C-k` | `kill-line` | Current buffer |
-| `C-w` | `kill-region` | Current buffer |
 | `M-w` | `easy-kill` | Current buffer |
-| `C-y` | `yank` | Current buffer |
-| `C-/` | `undo` | Current buffer |
 | `C-M-_` | `undo-redo` | Current buffer |
 | `C-?` | `undo-redo` | Current buffer |
 | `C-x u` | `vundo` | vundo buffer |
@@ -61,7 +63,6 @@ start keys for `C-x`, `C-c`, `C-h`; everything else is `C-c <key>`.
 | `C-x SPC` | `rectangle-mark-mode` | Current buffer |
 | `C-x C-x` | `exchange-point-and-mark` | Current buffer |
 | `C-t` | `transpose-chars` | Current buffer |
-| `C-o` | `open-line` | Current buffer |
 | `C-x C-o` | `delete-blank-lines` | Current buffer |
 | <code>M-\</code> | `delete-horizontal-space` | Current buffer |
 | `M-^` | `delete-indentation` | Current buffer |
@@ -75,10 +76,6 @@ start keys for `C-x`, `C-c`, `C-h`; everything else is `C-c <key>`.
 | --- | --- | --- |
 | `C-a` | `mwim-beginning` | Current buffer |
 | `C-e` | `mwim-end` | Current buffer |
-| `C-f` | `forward-char` | Current buffer |
-| `C-b` | `backward-char` | Current buffer |
-| `C-n` | `next-line` | Current buffer |
-| `C-p` | `previous-line` | Current buffer |
 | `M-f` | `forward-word` | Current buffer |
 | `M-b` | `backward-word` | Current buffer |
 | `M-a` | `backward-sentence` | Current buffer |
@@ -92,7 +89,6 @@ start keys for `C-x`, `C-c`, `C-h`; everything else is `C-c <key>`.
 | `M-g c` | `goto-char` | Current buffer |
 | `M-@` | `mark-word` | Current buffer |
 | `M-h` | `mark-paragraph` | Current buffer |
-| `C-SPC` | `smart-region` | Current buffer |
 
 ## Search and replace
 

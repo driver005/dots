@@ -141,6 +141,13 @@ def table(rows, source, section=""):
     return "\n".join(out)
 
 
+# Ctrl chords that Meow normal state replaces; omitted from the global tables.
+MEOW_REPLACED = {
+    "C-f": "l", "C-b": "h", "C-n": "j", "C-p": "k",
+    "C-k": "x then s", "C-w": "s", "C-y": "p", "C-o": "A / I",
+    "C-d": "d", "C-/": "u", "C-_": "u", "C-SPC": "selection motions",
+}
+
 SECTIONS = [
     ("Files and buffers", G, [
         "C-x C-f", "C-x C-s", "C-x C-w", "C-x s", "C-x C-c", "C-x b",
@@ -255,10 +262,16 @@ def render():
                "| `SPC x SPC b` | the extra `SPC` is literal, so this is `C-x b` |\n"
                "| `SPC f` | not `C-x`: keypad leader dispatch is `C-c`, so this is `C-c f` |\n"
                "| `g` | in Meow normal state, cancel selection |\n")
-    out.append("A prefix key only opens a menu; tables always show the full flow.\n"
+    out.append("Ctrl chords that Meow normal state replaces are omitted from the\n"
+               "global tables. Replacements: `C-f`→`l`, `C-b`→`h`, `C-n`→`j`,\n"
+               "`C-p`→`k`, `C-k`→`x` then `s`, `C-w`→`s`, `C-y`→`p`, `C-o`→`A`/`I`,\n"
+               "`C-d`→`d`, `C-/`→`u`, `C-_`→`u`, `C-SPC`→selection motions.\n"
+               "`C-x`, `C-c`, `C-h` are prefixes and stay.\n\n"
+               "A prefix key only opens a menu; tables always show the full flow.\n"
                "`SPC x` and `SPC <other-key>` differ: `x`, `c`, `h` are keypad\n"
                "start keys for `C-x`, `C-c`, `C-h`; everything else is `C-c <key>`.\n")
     for title, source, keys in SECTIONS:
+        keys = [k for k in keys if k not in MEOW_REPLACED]
         out.append(f"## {title}\n")
         out.append(table(keys, source, title) + "\n")
     out.append("## Minibuffer (Vertico, find-file prompt)\n")
