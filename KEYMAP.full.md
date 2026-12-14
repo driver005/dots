@@ -1202,6 +1202,7 @@ L				meow-right-expand
 O				meow-to-block
 Q				meow-goto-line
 R				meow-swap-grab
+S				+meow-delete-selection
 U				meow-undo-in-selection
 W				meow-mark-symbol
 X				meow-goto-line
@@ -1864,7 +1865,7 @@ M-s k			consult-keep-lines
 M-s l			consult-line
 M-s o			occur
 M-s r			consult-ripgrep
-M-s s			#<interpreted-function C82>
+M-s s			#<interpreted-function 027>
 M-s u			consult-focus-lines
 M-s w			isearch-forward-word
 
@@ -4080,6 +4081,7 @@ L				meow-right-expand
 O				meow-to-block
 Q				meow-goto-line
 R				meow-swap-grab
+S				+meow-delete-selection
 U				meow-undo-in-selection
 W				meow-mark-symbol
 X				meow-goto-line
@@ -4794,7 +4796,7 @@ M-s k			consult-keep-lines
 M-s l			consult-line
 M-s o			occur
 M-s r			consult-ripgrep
-M-s s			#<interpreted-function C82>
+M-s s			#<interpreted-function 027>
 M-s u			consult-focus-lines
 M-s w			isearch-forward-word
 
@@ -7012,6 +7014,7 @@ L				meow-right-expand
 O				meow-to-block
 Q				meow-goto-line
 R				meow-swap-grab
+S				+meow-delete-selection
 U				meow-undo-in-selection
 W				meow-mark-symbol
 X				meow-goto-line
@@ -7213,7 +7216,7 @@ Key             Binding
 TAB				org-cycle
 C-j				org-return-and-maybe-indent
 RET				org-return
-<				#<interpreted-function BDB>
+<				#<interpreted-function D3C>
 |				org-force-self-insert
 S-TAB			org-shifttab
 S-RET			org-table-copy-down
@@ -7938,7 +7941,7 @@ M-s k			consult-keep-lines
 M-s l			consult-line
 M-s o			occur
 M-s r			consult-ripgrep
-M-s s			#<interpreted-function C82>
+M-s s			#<interpreted-function 027>
 M-s u			consult-focus-lines
 M-s w			isearch-forward-word
 
@@ -10334,9 +10337,9 @@ c						dired-do-compress-to
 d						dired-flag-file-deletion
 e .. f					dired-find-file
 g						revert-buffer
-h						describe-mode
+h						meow-left
 i						dired-maybe-insert-subdir
-l						dired-do-redisplay
+l						dired-find-file
 m						dired-mark
 n						dired-next-line
 o						dired-find-file-other-window
@@ -10892,7 +10895,7 @@ M-s k			consult-keep-lines
 M-s l			consult-line
 M-s o			occur
 M-s r			consult-ripgrep
-M-s s			#<interpreted-function C82>
+M-s s			#<interpreted-function 027>
 M-s u			consult-focus-lines
 M-s w			isearch-forward-word
 
@@ -13857,7 +13860,7 @@ M-s k			consult-keep-lines
 M-s l			consult-line
 M-s o			occur
 M-s r			consult-ripgrep
-M-s s			#<interpreted-function C82>
+M-s s			#<interpreted-function 027>
 M-s u			consult-focus-lines
 M-s w			isearch-forward-word
 
@@ -16075,6 +16078,7 @@ L				meow-right-expand
 O				meow-to-block
 Q				meow-goto-line
 R				meow-swap-grab
+S				+meow-delete-selection
 U				meow-undo-in-selection
 W				meow-mark-symbol
 X				meow-goto-line
@@ -16282,6 +16286,7 @@ C-<return>		rect-hydra/body
 C-c C-b			markdown-outline-previous-same-level
 C-c C-d			markdown-do
 C-c C-f			markdown-outline-next-same-level
+C-c C-g			grip-mode
 C-c TAB			markdown-insert-image
 C-c C-j			markdown-insert-list-item
 C-c C-k			markdown-kill-thing-at-point
@@ -16875,7 +16880,7 @@ M-s k			consult-keep-lines
 M-s l			consult-line
 M-s o			occur
 M-s r			consult-ripgrep
-M-s s			#<interpreted-function C82>
+M-s s			#<interpreted-function 027>
 M-s u			consult-focus-lines
 M-s w			isearch-forward-word
 
@@ -19683,7 +19688,7 @@ M-s k			consult-keep-lines
 M-s l			consult-line
 M-s o			occur
 M-s r			consult-ripgrep
-M-s s			#<interpreted-function C82>
+M-s s			#<interpreted-function 027>
 M-s u			consult-focus-lines
 M-s w			isearch-forward-word
 
@@ -22515,7 +22520,7 @@ M-s k			consult-keep-lines
 M-s l			consult-line
 M-s o			occur
 M-s r			consult-ripgrep
-M-s s			#<interpreted-function C82>
+M-s s			#<interpreted-function 027>
 M-s u			consult-focus-lines
 M-s w			isearch-forward-word
 
@@ -23537,4 +23542,4 @@ C-x @ s			event-apply-super-modifier
 
 ---
 
-Generated 2026-12-11 14:57
+Generated 2026-12-14 21:21

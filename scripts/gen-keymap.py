@@ -25,7 +25,7 @@ def load(path):
         if "\t" not in line:
             continue
         k, cmd = line.split("\t", 2)[:2]
-        d[norm(k)] = cmd
+        d.setdefault(norm(k), cmd)
     return d
 
 
@@ -326,7 +326,7 @@ MODE_KEYS = {
     "dired": [
         "RET", "o", "C-o", "a", "v", "E", "W", "I", "q", "n", "p", "SPC",
         "S-SPC", "^", "i", "M-C-n", "M-C-p", "M-C-u", "M-C-d", "M-{", "M-}", "g",
-        "s", "l", "k", "m", "u", "DEL", "t", "* t", "* s", "* /", "* *",
+        "s", "h", "l", "k", "m", "u", "DEL", "t", "* t", "* s", "* /", "* *",
         "* @", "% m", "U", "* !", "* N", "C", "R", "D", "d", "x", "+", "Z",
         "c", "T", "M", "G", "O", "H", "Y", "% C", "% R", "% H", "% Y",
         "!", "&", "X", "A", "Q", "w", "y", "=", "B", "L", "P", ".", "#",

@@ -110,6 +110,11 @@ With no selection, delete the character at point like `meow-delete'."
 (global-set-key (kbd "C-s") #'save-buffer)
 (global-set-key (kbd "C-c q") #'vr/query-replace)
 
+;; Dired: l enters the folder/file, h keeps Meow's left motion.
+(with-eval-after-load 'dired
+  (define-key dired-mode-map (kbd "l") #'dired-find-file)
+  (define-key dired-mode-map (kbd "h") #'meow-left))
+
 (use-package visual-regexp
   :ensure t
   :commands vr/query-replace)

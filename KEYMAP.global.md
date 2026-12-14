@@ -494,8 +494,8 @@ start keys for `C-x`, `C-c`, `C-h`; everything else is `C-c <key>`.
 | `q` | `quit-window` | Current buffer |
 | `n` | `dired-next-line` | Dired |
 | `p` | `dired-previous-line` | Dired |
-| `SPC` | `scroll-up-command` | Current buffer |
-| `S-SPC` | `scroll-down-command` | Current buffer |
+| `SPC` | `dired-next-line` | Dired |
+| `S-SPC` | `dired-previous-line` | Dired |
 | `^` | `dired-up-directory` | Dired |
 | `i` | `dired-maybe-insert-subdir` | Dired |
 | `M-C-n` | `dired-next-subdir` | Dired |
@@ -506,11 +506,12 @@ start keys for `C-x`, `C-c`, `C-h`; everything else is `C-c <key>`.
 | `M-}` | `dired-next-marked-file` | Dired |
 | `g` | `revert-buffer` | Redisplay |
 | `s` | `dired-sort-toggle-or-edit` | Dired |
-| `l` | `dired-do-redisplay` | Dired |
+| `h` | `meow-left` | Selection/state |
+| `l` | `dired-find-file` | Dired |
 | `k` | `dired-do-kill-lines` | Dired |
 | `m` | `dired-mark` | Dired |
 | `u` | `dired-unmark` | Dired |
-| `DEL` | `scroll-down-command` | Current buffer |
+| `DEL` | `dired-unmark-backward` | Dired |
 | `t` | `dired-toggle-marks` | Dired |
 | `* t` | `dired-toggle-marks` | Dired |
 | `* s` | `dired-mark-subdir-files` | Dired |
@@ -656,7 +657,7 @@ start keys for `C-x`, `C-c`, `C-h`; everything else is `C-c <key>`.
 | `C-c C-d` | `helpful-at-point` | Helpful buffer |
 | `M-C-x` | `eval-defun` | Echo area |
 | `C-c e` | `macrostep-expand` | Current buffer |
-| `M-C-q` | `prog-indent-sexp` | Current buffer |
+| `M-C-q` | `indent-pp-sexp` | Current buffer |
 | `M-q` | `prog-fill-reindent-defun` | Current buffer |
 
 ## Git commit message

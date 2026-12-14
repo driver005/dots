@@ -22,6 +22,7 @@
 (dolist (file '("performance"
                 "toggles"
                 "lookup"
+                "modes"
                 "keys"
                 "grammar"
                 "text-tools"
