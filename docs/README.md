@@ -19,6 +19,7 @@ Open http://localhost:8000
 | `chapters/*.md` | Chapters |
 | `chapters.js` | Chapter list |
 | `quizzes.js` | Per-chapter check questions |
+| `games.js` | Per-chapter key-run targets |
 | `styles.css` | Keycaps, tables, mobile polish |
 | `vendor/` | htmx, marked, Tailwind pinned locally |
 
@@ -28,4 +29,4 @@ Open http://localhost:8000
 
 All keybindings are shown as Meow sequences in the reference tables and quizzes, with mnemonic phrases and the original Emacs chord for reference.
 
-Each chapter ends with a check quiz. Clear every question to unlock the next chapter. Progress is saved in `localStorage`.
+Each chapter ends with a check quiz and a jump-and-run Key Run game. Clear both to unlock the next chapter. Progress is saved in `localStorage`.

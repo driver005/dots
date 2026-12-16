@@ -1,6 +1,6 @@
 # Emacs keys on the go
 
-Mobile book for this Centaur + Meow config. Keys are written the Meow way. Read the idea, check the diagram, pick between options, try the steps, then clear the mini game to unlock the next chapter.
+Mobile book for this Centaur + Meow config. Keys are written the Meow way. Read the idea, check the diagram, pick between options, try the steps, then clear the quiz and key run to unlock the next chapter.
 
 <div class="diagram"><p class="diagram-title">Three layers</p><div class="flow"><div class="node accent"><code>Keys</code><small>SPC x f, s, l</small></div><span class="arrow">→</span><div class="node"><code>Commands</code><small>find-file, xref, magit</small></div><span class="arrow">→</span><div class="node"><code>UI</code><small>Vertico, Dired, Helpful, xref, Magit</small></div></div><p class="flow-caption">Keys pick commands. Commands open a UI or change a buffer. Choose the UI by the job.</p></div>
 
@@ -35,6 +35,10 @@ The gray Emacs column in each reference keeps the original chord. Mnemonic phras
 | `SPC m n` / `SPC m p` | Earlier / later prompt |
 | `SPC m r` | Search prompt history |
 | `C-g` | Cancel |
+
+## Key run
+
+Each chapter ends with a key run. Click the field, type the target keybinding, or tap the keycap on a phone to jump the gap. Every correct keybinding advances the runner; collect all of the page's keybindings to clear the run. Clear the quiz and the run to unlock the next chapter.
 
 ## Try this first
 
