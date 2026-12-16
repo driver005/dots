@@ -34,69 +34,69 @@ Normal is the control state. Motion selects first; command acts on that selectio
 
 ## Reference
 
-| Keys | Command | Opens |
-| --- | --- | --- |
-| `0` | `meow-expand-0` | Selection/state |
-| `1` | `meow-expand-1` | Selection/state |
-| `2` | `meow-expand-2` | Selection/state |
-| `3` | `meow-expand-3` | Selection/state |
-| `4` | `meow-expand-4` | Selection/state |
-| `5` | `meow-expand-5` | Selection/state |
-| `6` | `meow-expand-6` | Selection/state |
-| `7` | `meow-expand-7` | Selection/state |
-| `8` | `meow-expand-8` | Selection/state |
-| `9` | `meow-expand-9` | Selection/state |
-| `-` | `negative-argument` | Current buffer |
-| `;` | `meow-reverse` | Selection/state |
-| `,` | `meow-inner-of-thing` | Selection/state |
-| `.` | `meow-bounds-of-thing` | Selection/state |
-| `[` | `meow-beginning-of-thing` | Selection/state |
-| `]` | `meow-end-of-thing` | Selection/state |
-| `a` | `meow-append` | Insert mode |
-| `A` | `meow-open-below` | Selection/state |
-| `b` | `meow-back-word` | Current buffer |
-| `B` | `meow-back-symbol` | Current buffer |
-| `c` | `meow-change` | Selection/state |
-| `d` | `meow-delete` | Delete text |
-| `D` | `meow-backward-delete` | Delete text |
-| `e` | `meow-next-word` | Selection/state |
-| `E` | `meow-next-symbol` | Selection/state |
-| `f` | `meow-find` | Selection/state |
-| `g` | `meow-cancel-selection` | Cancel selection |
-| `G` | `meow-grab` | Selection/state |
-| `h` | `meow-left` | Selection/state |
-| `H` | `meow-left-expand` | Selection/state |
-| `i` | `meow-insert` | Insert mode |
-| `I` | `meow-open-above` | Selection/state |
-| `j` | `meow-next` | Selection/state |
-| `J` | `meow-next-expand` | Selection/state |
-| `k` | `meow-prev` | Selection/state |
-| `K` | `meow-prev-expand` | Selection/state |
-| `l` | `meow-right` | Selection/state |
-| `L` | `meow-right-expand` | Selection/state |
-| `m` | `meow-join` | Selection/state |
-| `n` | `meow-search` | Selection/state |
-| `o` | `meow-block` | Selection/state |
-| `O` | `meow-to-block` | Selection/state |
-| `p` | `meow-yank` | Insert text |
-| `q` | `meow-quit` | Current buffer |
-| `Q` | `meow-goto-line` | Selection/state |
-| `r` | `meow-replace` | Selection/state |
-| `R` | `meow-swap-grab` | Selection/state |
-| `s` | `meow-kill` | Kill ring |
-| `S` | `+meow-delete-selection` | Current buffer |
-| `t` | `meow-till` | Selection/state |
-| `u` | `meow-undo` | Undo |
-| `U` | `meow-undo-in-selection` | Undo |
-| `v` | `meow-visit` | Selection/state |
-| `w` | `meow-mark-word` | Selection/state |
-| `W` | `meow-mark-symbol` | Selection/state |
-| `x` | `meow-line` | Selection/state |
-| `X` | `meow-goto-line` | Selection/state |
-| `y` | `meow-save` | Kill ring |
-| `Y` | `meow-sync-grab` | Selection/state |
-| `z` | `meow-pop-selection` | Selection/state |
-| `'` | `repeat` | Repeat last command |
-| `=` | `+my/toggle-bool-or-inc` | Current buffer |
-| `+` | `+my/toggle-bool-or-dec` | Current buffer |
-| `SPC` | `meow-keypad` | Keypad |
+| Meow | Mnemonic | Emacs | Does |
+| --- | --- | --- | --- |
+| <code>0</code> | Meow expand 0 | <span class="emacs-key"><code>0</code></span> | `meow-expand-0` · Selection/state |
+| <code>1</code> | Meow expand 1 | <span class="emacs-key"><code>1</code></span> | `meow-expand-1` · Selection/state |
+| <code>2</code> | Meow expand 2 | <span class="emacs-key"><code>2</code></span> | `meow-expand-2` · Selection/state |
+| <code>3</code> | Meow expand 3 | <span class="emacs-key"><code>3</code></span> | `meow-expand-3` · Selection/state |
+| <code>4</code> | Meow expand 4 | <span class="emacs-key"><code>4</code></span> | `meow-expand-4` · Selection/state |
+| <code>5</code> | Meow expand 5 | <span class="emacs-key"><code>5</code></span> | `meow-expand-5` · Selection/state |
+| <code>6</code> | Meow expand 6 | <span class="emacs-key"><code>6</code></span> | `meow-expand-6` · Selection/state |
+| <code>7</code> | Meow expand 7 | <span class="emacs-key"><code>7</code></span> | `meow-expand-7` · Selection/state |
+| <code>8</code> | Meow expand 8 | <span class="emacs-key"><code>8</code></span> | `meow-expand-8` · Selection/state |
+| <code>9</code> | Meow expand 9 | <span class="emacs-key"><code>9</code></span> | `meow-expand-9` · Selection/state |
+| <code>-</code> | Negative argument | <span class="emacs-key"><code>-</code></span> | `negative-argument` · Current buffer |
+| <code>;</code> | Meow reverse | <span class="emacs-key"><code>;</code></span> | `meow-reverse` · Selection/state |
+| <code>,</code> | Meow inner of thing | <span class="emacs-key"><code>,</code></span> | `meow-inner-of-thing` · Selection/state |
+| <code>.</code> | Meow bounds of thing | <span class="emacs-key"><code>.</code></span> | `meow-bounds-of-thing` · Selection/state |
+| <code>[</code> | Meow beginning of thing | <span class="emacs-key"><code>[</code></span> | `meow-beginning-of-thing` · Selection/state |
+| <code>]</code> | Meow end of thing | <span class="emacs-key"><code>]</code></span> | `meow-end-of-thing` · Selection/state |
+| <code>a</code> | Meow append | <span class="emacs-key"><code>a</code></span> | `meow-append` · Insert mode |
+| <code>A</code> | Meow open below | <span class="emacs-key"><code>A</code></span> | `meow-open-below` · Selection/state |
+| <code>b</code> | Meow back word | <span class="emacs-key"><code>b</code></span> | `meow-back-word` · Current buffer |
+| <code>B</code> | Meow back symbol | <span class="emacs-key"><code>B</code></span> | `meow-back-symbol` · Current buffer |
+| <code>c</code> | Meow change | <span class="emacs-key"><code>c</code></span> | `meow-change` · Selection/state |
+| <code>d</code> | Meow delete | <span class="emacs-key"><code>d</code></span> | `meow-delete` · Delete text |
+| <code>D</code> | Meow backward delete | <span class="emacs-key"><code>D</code></span> | `meow-backward-delete` · Delete text |
+| <code>e</code> | Meow next word | <span class="emacs-key"><code>e</code></span> | `meow-next-word` · Selection/state |
+| <code>E</code> | Meow next symbol | <span class="emacs-key"><code>E</code></span> | `meow-next-symbol` · Selection/state |
+| <code>f</code> | Meow find | <span class="emacs-key"><code>f</code></span> | `meow-find` · Selection/state |
+| <code>g</code> | Meow cancel selection | <span class="emacs-key"><code>g</code></span> | `meow-cancel-selection` · Cancel selection |
+| <code>G</code> | Meow grab | <span class="emacs-key"><code>G</code></span> | `meow-grab` · Selection/state |
+| <code>h</code> | Meow left | <span class="emacs-key"><code>h</code></span> | `meow-left` · Selection/state |
+| <code>H</code> | Meow left expand | <span class="emacs-key"><code>H</code></span> | `meow-left-expand` · Selection/state |
+| <code>i</code> | Meow insert | <span class="emacs-key"><code>i</code></span> | `meow-insert` · Insert mode |
+| <code>I</code> | Meow open above | <span class="emacs-key"><code>I</code></span> | `meow-open-above` · Selection/state |
+| <code>j</code> | Meow next | <span class="emacs-key"><code>j</code></span> | `meow-next` · Selection/state |
+| <code>J</code> | Meow next expand | <span class="emacs-key"><code>J</code></span> | `meow-next-expand` · Selection/state |
+| <code>k</code> | Meow prev | <span class="emacs-key"><code>k</code></span> | `meow-prev` · Selection/state |
+| <code>K</code> | Meow prev expand | <span class="emacs-key"><code>K</code></span> | `meow-prev-expand` · Selection/state |
+| <code>l</code> | Meow right | <span class="emacs-key"><code>l</code></span> | `meow-right` · Selection/state |
+| <code>L</code> | Meow right expand | <span class="emacs-key"><code>L</code></span> | `meow-right-expand` · Selection/state |
+| <code>m</code> | Meow join | <span class="emacs-key"><code>m</code></span> | `meow-join` · Selection/state |
+| <code>n</code> | Meow search | <span class="emacs-key"><code>n</code></span> | `meow-search` · Selection/state |
+| <code>o</code> | Meow block | <span class="emacs-key"><code>o</code></span> | `meow-block` · Selection/state |
+| <code>O</code> | Meow to block | <span class="emacs-key"><code>O</code></span> | `meow-to-block` · Selection/state |
+| <code>p</code> | Meow yank | <span class="emacs-key"><code>p</code></span> | `meow-yank` · Insert text |
+| <code>q</code> | Meow quit | <span class="emacs-key"><code>q</code></span> | `meow-quit` · Current buffer |
+| <code>Q</code> | Meow goto line | <span class="emacs-key"><code>Q</code></span> | `meow-goto-line` · Selection/state |
+| <code>r</code> | Meow replace | <span class="emacs-key"><code>r</code></span> | `meow-replace` · Selection/state |
+| <code>R</code> | Meow swap grab | <span class="emacs-key"><code>R</code></span> | `meow-swap-grab` · Selection/state |
+| <code>s</code> | Meow kill | <span class="emacs-key"><code>s</code></span> | `meow-kill` · Kill ring |
+| <code>S</code> | Meow delete selection | <span class="emacs-key"><code>S</code></span> | `+meow-delete-selection` · Current buffer |
+| <code>t</code> | Meow till | <span class="emacs-key"><code>t</code></span> | `meow-till` · Selection/state |
+| <code>u</code> | Meow undo | <span class="emacs-key"><code>u</code></span> | `meow-undo` · Undo |
+| <code>U</code> | Meow undo in selection | <span class="emacs-key"><code>U</code></span> | `meow-undo-in-selection` · Undo |
+| <code>v</code> | Meow visit | <span class="emacs-key"><code>v</code></span> | `meow-visit` · Selection/state |
+| <code>w</code> | Meow mark word | <span class="emacs-key"><code>w</code></span> | `meow-mark-word` · Selection/state |
+| <code>W</code> | Meow mark symbol | <span class="emacs-key"><code>W</code></span> | `meow-mark-symbol` · Selection/state |
+| <code>x</code> | Meow line | <span class="emacs-key"><code>x</code></span> | `meow-line` · Selection/state |
+| <code>X</code> | Meow goto line | <span class="emacs-key"><code>X</code></span> | `meow-goto-line` · Selection/state |
+| <code>y</code> | Meow save | <span class="emacs-key"><code>y</code></span> | `meow-save` · Kill ring |
+| <code>Y</code> | Meow sync grab | <span class="emacs-key"><code>Y</code></span> | `meow-sync-grab` · Selection/state |
+| <code>z</code> | Meow pop selection | <span class="emacs-key"><code>z</code></span> | `meow-pop-selection` · Selection/state |
+| <code>'</code> | Repeat | <span class="emacs-key"><code>'</code></span> | `repeat` · Repeat last command |
+| <code>=</code> | My toggle bool or inc | <span class="emacs-key"><code>=</code></span> | `+my/toggle-bool-or-inc` · Current buffer |
+| <code>+</code> | My toggle bool or dec | <span class="emacs-key"><code>+</code></span> | `+my/toggle-bool-or-dec` · Current buffer |
+| <code>SPC</code> | Meow keypad | <span class="emacs-key"><code>SPC</code></span> | `meow-keypad` · Keypad |

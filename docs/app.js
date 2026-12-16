@@ -266,6 +266,8 @@
     content.innerHTML = html;
 
     content.querySelectorAll('table').forEach(function (table) {
+      var first = table.querySelector('th');
+      if (first && first.textContent.trim() === 'Meow') table.classList.add('ref-table');
       var wrap = document.createElement('div');
       wrap.className = 'table-wrap';
       table.parentNode.insertBefore(wrap, table);

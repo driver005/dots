@@ -698,3 +698,28 @@ body {
     display: none;
   }
 }
+
+/* Reference table: Meow key | Mnemonic | Emacs chord | Command + opens */
+.book .ref-table td:first-child code {
+  white-space: normal;
+  line-height: 1.45;
+}
+
+.book .ref-table td:nth-child(2) {
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.emacs-key code {
+  background: transparent;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.78em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.quiz-opt code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

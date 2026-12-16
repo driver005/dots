@@ -56,7 +56,7 @@ window.BOOK_CHAPTERS = [
   {
     "id": "menus",
     "file": "09-c-menus.md",
-    "title": "Config menus (C-c)",
+    "title": "Config menus (SPC c)",
     "group": "Global keys"
   },
   {

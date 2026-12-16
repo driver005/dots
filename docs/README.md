@@ -26,4 +26,6 @@ Open http://localhost:8000
 
 `←` `→` change chapters. `/` filters chapters.
 
+All keybindings are shown as Meow sequences in the reference tables and quizzes, with mnemonic phrases and the original Emacs chord for reference.
+
 Each chapter ends with a check quiz. Clear every question to unlock the next chapter. Progress is saved in `localStorage`.
