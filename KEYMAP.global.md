@@ -64,7 +64,7 @@ start keys for `C-x`, `C-c`, `C-h`; everything else is `C-c <key>`.
 | `C-x C-x` | `exchange-point-and-mark` | Current buffer |
 | `C-t` | `transpose-chars` | Current buffer |
 | `C-x C-o` | `delete-blank-lines` | Current buffer |
-| <code>M-\</code> | `delete-horizontal-space` | Current buffer |
+| <code>M-&#92;</code> | `delete-horizontal-space` | Current buffer |
 | `M-^` | `delete-indentation` | Current buffer |
 | `C-x C-l` | `downcase-region` | Current buffer |
 | `C-x C-u` | `upcase-region` | Current buffer |
@@ -415,7 +415,7 @@ start keys for `C-x`, `C-c`, `C-h`; everything else is `C-c <key>`.
 | `C-c C-k` | `org-kill-note-or-show-branches` | Org buffer |
 | `C-c C-r` | `org-fold-reveal` | Org buffer |
 | `C-c /` | `org-sparse-tree` | Org buffer |
-| <code>C-c \</code> | `org-match-sparse-tree` | Org buffer |
+| <code>C-c &#92;</code> | `org-match-sparse-tree` | Org buffer |
 | `C-c .` | `org-timestamp` | Org buffer |
 | `C-c !` | `org-timestamp-inactive` | Org buffer |
 | `C-c C-x C-v` | `org-link-preview` | Org buffer |
@@ -436,7 +436,7 @@ start keys for `C-x`, `C-c`, `C-h`; everything else is `C-c <key>`.
 | `C-c C-v n` | `org-babel-next-src-block` | Org buffer |
 | `C-c C-v p` | `org-babel-previous-src-block` | Org buffer |
 | `C-c C-v g` | `org-babel-goto-named-src-block` | Org buffer |
-| <code>C-c |</code> | `org-table-create-or-convert-from-region` | Org buffer |
+| <code>C-c &#124;</code> | `org-table-create-or-convert-from-region` | Org buffer |
 | `C-c =` | `org-table-eval-formula` | Org buffer |
 | `C-c +` | `org-table-sum` | Org buffer |
 | `C-c C-x C-n` | `org-next-link` | Org buffer |
@@ -642,7 +642,7 @@ start keys for `C-x`, `C-c`, `C-h`; everything else is `C-c <key>`.
 | `C-c C-c e` | `markdown-export` | Current buffer |
 | `C-c C-c l` | `markdown-live-preview-mode` | Current buffer |
 | `C-c C-c r` | `markdown-toc-generate-or-refresh-toc` | Current buffer |
-| <code>C-c C-c |</code> | `markdown-table-convert-region` | Current buffer |
+| <code>C-c C-c &#124;</code> | `markdown-table-convert-region` | Current buffer |
 | `C-c '` | `markdown-edit-code-block` | Current buffer |
 | `C-c C-o` | `markdown-follow-thing-at-point` | Current buffer |
 | `C-x n s` | `markdown-narrow-to-subtree` | Current buffer |
@@ -720,7 +720,7 @@ start keys for `C-x`, `C-c`, `C-h`; everything else is `C-c <key>`.
 | `RET` | `comint-send-input` | Comint buffer |
 | `C-c C-c` | `comint-interrupt-subjob` | Comint buffer |
 | `C-c C-z` | `comint-stop-subjob` | Comint buffer |
-| <code>C-c C-\</code> | `comint-quit-subjob` | Comint buffer |
+| <code>C-c C-&#92;</code> | `comint-quit-subjob` | Comint buffer |
 | `C-c C-d` | `comint-send-eof` | Comint buffer |
 | `C-c C-u` | `comint-kill-input` | Comint buffer |
 | `C-c C-r` | `comint-show-output` | Comint buffer |

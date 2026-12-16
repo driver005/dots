@@ -122,7 +122,8 @@ def opens(cmd):
 
 def mdkey(k):
     if any(c in k for c in "|\\`"):
-        return "<code>" + html.escape(k, quote=False) + "</code>"
+        esc = html.escape(k, quote=False).replace("|", "&#124;").replace("\\", "&#92;")
+        return "<code>" + esc + "</code>"
     return "`" + k + "`"
 
 

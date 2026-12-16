@@ -1,0 +1,282 @@
+:root {
+  --paper: #f5f1e8;
+  --card: #fbf8f1;
+  --ink: #211f1b;
+  --muted: #6d665b;
+  --rule: rgba(33, 31, 27, 0.12);
+  --accent: #a8432b;
+  --accent-dark: #7c2d1b;
+  --code-bg: #ece6d9;
+  --key-bg: #fffdf8;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.font-serif {
+  font-family: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+}
+
+/* Reading column */
+.book {
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+@media (min-width: 768px) {
+  .book {
+    font-size: 1.0625rem;
+  }
+}
+
+.book h1 {
+  font-family: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  margin: 0 0 0.75rem;
+}
+
+.book h2 {
+  font-family: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.25;
+  margin: 2rem 0 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.book p {
+  margin: 0.75rem 0;
+  max-width: 68ch;
+  color: var(--ink);
+}
+
+.book ul,
+.book ol {
+  margin: 0.75rem 0;
+  padding-left: 1.25rem;
+}
+
+.book code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 0.84em;
+  background: var(--code-bg);
+  border-radius: 4px;
+  padding: 2px 5px;
+  color: #2b2823;
+}
+
+.book table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .book table {
+    font-size: 0.8125rem;
+  }
+}
+
+.book th {
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+.book td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.book tr:last-child td {
+  border-bottom: 0;
+}
+
+.book td:first-child {
+  white-space: nowrap;
+}
+
+/* Keycap chips: first column of key tables */
+.book td:first-child code {
+  display: inline-block;
+  background: var(--key-bg);
+  border: 1px solid rgba(33, 31, 27, 0.18);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 0.82em;
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.book td:nth-child(2) code {
+  overflow-wrap: anywhere;
+}
+
+.book .table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0.75rem -4px;
+  padding: 0 4px;
+}
+
+.book a {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+/* Sidebar navigation */
+.toc-link {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.toc-link:hover {
+  color: var(--ink);
+  background: rgba(33, 31, 27, 0.045);
+}
+
+.toc-link.is-active {
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.toc-link.is-active .toc-num {
+  color: var(--accent-dark);
+}
+
+.toc-group[hidden],
+.toc-item[hidden] {
+  display: none;
+}
+
+/* Prev / next pager */
+.pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--card);
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.pager-link:hover {
+  border-color: rgba(33, 31, 27, 0.24);
+}
+
+.pager-link.next {
+  text-align: right;
+}
+
+.pager-link .pager-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.pager-link .pager-title {
+  font-family: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.pager-link:hover .pager-title {
+  color: var(--accent-dark);
+}
+
+@media print {
+  header,
+  aside,
+  #overlay,
+  #pager,
+  #chapterFilter {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .book h2 {
+    break-after: avoid;
+  }
+  .book tr {
+    break-inside: avoid;
+  }
+}
+
+/* Sidebar list structure (not dependent on runtime Tailwind scans) */
+.toc-group {
+  margin-bottom: 16px;
+}
+
+.toc-group > p {
+  margin: 0;
+  padding: 0 12px 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.toc-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc-item + .toc-item {
+  margin-top: 2px;
+}
+
+.toc-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.toc-num {
+  width: 20px;
+  flex: 0 0 20px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.toc-link > span:last-child {
+  min-width: 0;
+}
