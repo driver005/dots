@@ -18,9 +18,12 @@ Open http://localhost:8000
 | `app.js` | htmx fetch, marked render, nav, filter, shortcuts |
 | `chapters/*.md` | Chapters |
 | `chapters.js` | Chapter list |
+| `quizzes.js` | Per-chapter check questions |
 | `styles.css` | Keycaps, tables, mobile polish |
 | `vendor/` | htmx, marked, Tailwind pinned locally |
 
 ## Keys
 
 `←` `→` change chapters. `/` filters chapters.
+
+Each chapter ends with a check quiz. Clear every question to unlock the next chapter. Progress is saved in `localStorage`.

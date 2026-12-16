@@ -2,6 +2,7 @@
   'use strict';
 
   var chapters = window.BOOK_CHAPTERS || [];
+  var quizzes = window.BOOK_QUIZZES || {};
   if (!chapters.length) return;
 
   var byId = new Map();
@@ -29,6 +30,49 @@
   var current = null;
   var pendingChapter = null;
   var awaitingChapter = false;
+
+  var STORAGE_KEY = 'emacs-keys-book-progress-v1';
+  var completed = {};
+  try {
+    completed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+  } catch (e) {
+    completed = {};
+  }
+
+  function isComplete(id) {
+    return !!completed[id];
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(completed));
+    } catch (e) {}
+  }
+
+  function completedCount() {
+    return chapters.filter(function (c) { return isComplete(c.id); }).length;
+  }
+
+  function updateCompletion() {
+    chapters.forEach(function (c) {
+      var a = toc.querySelector('.toc-link[data-chapter="' + c.id + '"]');
+      if (!a) return;
+      var done = isComplete(c.id);
+      a.classList.toggle('is-complete', done);
+      if (done) a.setAttribute('aria-label', c.title + ', completed');
+      else a.removeAttribute('aria-label');
+    });
+    var prog = document.getElementById('tocProgress');
+    if (prog) prog.textContent = completedCount() + ' of ' + chapters.length + ' done';
+  }
+
+  function markComplete(id) {
+    if (completed[id]) return;
+    completed[id] = true;
+    saveProgress();
+    updateCompletion();
+    if (current) buildPager(current);
+  }
 
   function pad2(n) {
     return String(n).padStart(2, '0');
@@ -79,8 +123,13 @@
         title.className = 'min-w-0 leading-snug';
         title.textContent = c.title;
 
+        var check = document.createElement('span');
+        check.className = 'toc-check';
+        check.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>';
+
         a.appendChild(num);
         a.appendChild(title);
+        a.appendChild(check);
         li.appendChild(a);
         list.appendChild(li);
       });
@@ -90,6 +139,126 @@
     });
 
     if (window.htmx) htmx.process(toc);
+    updateCompletion();
+  }
+
+  function renderQuiz(ch) {
+    var old = document.getElementById('quiz');
+    if (old) old.remove();
+    var qs = quizzes[ch.id];
+    if (!qs || !qs.length) return;
+
+    var section = document.createElement('section');
+    section.id = 'quiz';
+    section.className = 'quiz';
+
+    var head = document.createElement('div');
+    head.className = 'quiz-head';
+    var label = document.createElement('p');
+    label.className = 'diagram-title';
+    label.textContent = 'Check yourself';
+    var status = document.createElement('p');
+    status.className = 'quiz-status';
+    head.appendChild(label);
+    head.appendChild(status);
+
+    var intro = document.createElement('p');
+    intro.className = 'quiz-intro';
+    intro.textContent = 'Clear every question to unlock the next chapter.';
+
+    var list = document.createElement('ol');
+    list.className = 'quiz-list';
+
+    var solved = new Array(qs.length).fill(false);
+    var already = isComplete(ch.id);
+
+    function refresh() {
+      var n = solved.filter(Boolean).length;
+      status.textContent = already ? 'Completed' : n + ' / ' + qs.length + ' cleared';
+      if (n === qs.length && !already) {
+        already = true;
+        section.classList.add('is-cleared');
+        intro.textContent = 'Cleared. Next chapter unlocked.';
+        markComplete(ch.id);
+      } else if (already) {
+        section.classList.add('is-cleared');
+        intro.textContent = 'Completed. You can continue.';
+      }
+    }
+
+    qs.forEach(function (q, qi) {
+      var li = document.createElement('li');
+      li.className = 'quiz-q';
+
+      var prompt = document.createElement('p');
+      prompt.className = 'quiz-prompt';
+      prompt.textContent = q.q;
+      li.appendChild(prompt);
+
+      var opts = document.createElement('div');
+      opts.className = 'quiz-options';
+
+      var fb = document.createElement('p');
+      fb.className = 'quiz-feedback';
+      fb.setAttribute('aria-live', 'polite');
+
+      var questionSolved = already;
+      if (already) solved[qi] = true;
+
+      q.options.forEach(function (opt, oi) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-opt';
+        btn.dataset.option = String(oi);
+        var c = document.createElement('code');
+        c.textContent = opt;
+        btn.appendChild(c);
+
+        if (already) {
+          if (oi === q.answer) btn.classList.add('is-correct');
+          btn.disabled = true;
+        } else {
+          btn.addEventListener('click', function () {
+            if (questionSolved) return;
+            if (oi === q.answer) {
+              questionSolved = true;
+              solved[qi] = true;
+              opts.querySelectorAll('.quiz-opt').forEach(function (b) {
+                b.disabled = true;
+                b.classList.remove('is-wrong');
+              });
+              btn.classList.add('is-correct');
+              fb.textContent = 'Correct.';
+              li.classList.add('is-correct');
+              refresh();
+            } else {
+              btn.classList.add('is-wrong');
+              btn.disabled = true;
+              fb.textContent = 'Not quite. Try another.';
+            }
+          });
+        }
+        opts.appendChild(btn);
+      });
+
+      li.appendChild(opts);
+      li.appendChild(fb);
+      list.appendChild(li);
+    });
+
+    section.appendChild(head);
+    section.appendChild(intro);
+    section.appendChild(list);
+    content.appendChild(section);
+    refresh();
+  }
+
+  function goToQuiz() {
+    var q = document.getElementById('quiz');
+    if (!q) return;
+    q.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var first = q.querySelector('.quiz-opt:not([disabled])');
+    if (first) first.focus({ preventScroll: true });
   }
 
   function renderMarkdown(md) {
@@ -136,8 +305,23 @@
     } else {
       pager.appendChild(document.createElement('span'));
     }
-    if (next) {
+    if (next && isComplete(ch.id)) {
       pager.appendChild(makePagerLink(next, 'next'));
+    } else if (next) {
+      var locked = document.createElement('button');
+      locked.type = 'button';
+      locked.className = 'pager-link next is-locked';
+      locked.setAttribute('aria-label', 'Next chapter locked. Finish the check first.');
+      var label = document.createElement('span');
+      label.className = 'pager-label';
+      label.textContent = 'Next · locked';
+      var title = document.createElement('span');
+      title.className = 'pager-title';
+      title.textContent = next.title;
+      locked.appendChild(label);
+      locked.appendChild(title);
+      locked.addEventListener('click', goToQuiz);
+      pager.appendChild(locked);
     } else {
       pager.appendChild(document.createElement('span'));
     }
@@ -229,6 +413,11 @@
 
   function nextChapter(delta) {
     if (!current) return;
+    if (delta > 0 && !isComplete(current.id)) {
+      goToQuiz();
+      srStatus.textContent = 'Finish the check to unlock the next chapter.';
+      return;
+    }
     var target = chapters[current.index + delta];
     if (target) loadChapter(target);
   }
@@ -267,6 +456,7 @@
     renderMarkdown(md);
     var ch = pendingChapter || current || chapters[0];
     setCurrent(ch);
+    renderQuiz(ch);
   });
 
   document.body.addEventListener('htmx:responseError', showError);
