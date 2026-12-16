@@ -1,20 +1,32 @@
 # Jump and lookup
 
-Move by code meaning.
+xref follows code meaning. `M-g .` asks for a definition, `M-?` lists references, `M-,` walks back. `M-.` is Embark: actions on the thing at point, not definition.
 
-| Want | Use |
-| --- | --- |
-| Definition | `M-g .` |
-| Definition in other window | `C-x 4 .` |
-| References | `M-?` |
-| Back / forward | `M-,` / `C-M-,` |
-| Symbols in file | `M-g i` |
-| Outline | `M-g o` |
-| Next/previous error | `M-g n` / `M-g p` |
-| Online lookup | `C-c A o` |
-| Context action | `M-.` (embark) |
+<div class="diagram"><p class="diagram-title">Symbol loop</p><div class="flow"><div class="node accent"><code>Symbol</code><small>under point</small></div><span class="arrow">→</span><div class="node"><code>M-g .</code><small>definition</small></div><span class="arrow">→</span><div class="node"><code>M-?</code><small>references</small></div><span class="arrow">→</span><div class="node"><code>M-,</code><small>back</small></div></div><p class="flow-caption">M-g i lists symbols in this file through Vertico. M-g o lists the outline.</p></div>
 
-## Keys
+## Pick between
+
+| Need | Use | What happens |
+| --- | --- | --- |
+| Definition | `M-g .` | xref jump or results list |
+| Definition other window | `C-x 4 .` | Opens a split |
+| References | `M-?` | xref results buffer |
+| Symbols in file | `M-g i` | Imenu via Vertico |
+| Outline | `M-g o` | consult-outline |
+| Next / previous error | `M-g n` / `M-g p` | Jump to diagnostic |
+| Next error also | <code>C-x `</code> | Same idea |
+| Back / forward | `M-,` / `C-M-,` | xref history |
+| Context action | `M-.` | Embark, not definition |
+| Look up online | `C-c A o` | Browser |
+
+## How to
+
+1. On a function call: `M-g .` jumps to it. `M-,` returns.
+2. Find callers: `M-?`, pick from results, `RET` jumps.
+3. See the file outline: `M-g i`, type part of a name, `RET`.
+4. Need a different action on the symbol: `M-.` (Embark).
+
+## Reference
 
 | Keys | Command | Opens |
 | --- | --- | --- |

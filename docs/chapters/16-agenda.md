@@ -1,21 +1,35 @@
 # Org agenda
 
-Dates, tasks, bulk actions, clocking.
+Agenda gathers your Org files into a date view. Change entries from the agenda without leaving it; bulk actions apply to marked lines.
 
-| Want | Use |
-| --- | --- |
-| Today | `.` |
-| Date / week / year | `j` / `w` / `y` |
-| Visit entry | `RET` |
-| Cycle TODO | `t` |
-| Priority / tags | `,` / `:` |
-| Schedule / deadline | `C-c C-s` / `C-c C-d` |
-| Refile | `C-c C-w` |
-| Mark / bulk action | `m` / `B` |
-| Archive | `$` |
-| Refresh | `g` |
+<div class="diagram"><p class="diagram-title">Agenda day</p><div class="flow"><div class="node accent"><code>C-c o a</code><small>open agenda</small></div><span class="arrow">→</span><div class="node"><code>. / j / w</code><small>today / date / week</small></div><span class="arrow">→</span><div class="node"><code>RET</code><small>visit entry</small></div><span class="arrow">→</span><div class="node"><code>C-c C-s</code><small>reschedule</small></div><span class="arrow">→</span><div class="node"><code>C-c C-w</code><small>refile</small></div><span class="arrow">→</span><div class="node"><code>g</code><small>refresh</small></div></div><p class="flow-caption">m marks an entry; B runs bulk action. u/U/%/* unmark or mark. F toggles follow mode.</p></div>
 
-## Keys
+## Pick between
+
+| Need | Use | Notes |
+| --- | --- | --- |
+| Today | `.` | Jump to today |
+| Date / day / week / year | `j` / `d` / `w` / `y` | Views |
+| Earlier / later | `b` / `f` | Shift period |
+| Visit entry | `RET` | Source buffer |
+| Show and scroll | `SPC` | Preview |
+| Cycle TODO | `t` | — |
+| Priority / tags | `,` / `:` | — |
+| Schedule / deadline | `C-c C-s` / `C-c C-d` | — |
+| Refile | `C-c C-w` | Move entry |
+| Mark / bulk action | `m` / `B` | Batch |
+| Archive | `a` / `$` | Done/archive |
+| Refresh | `g` / `r` | Rebuild |
+| Follow mode | `F` | Show context |
+
+## How to
+
+1. Open: `C-c o a`.
+2. Go to today: `.`. Move days: `f` / `b`.
+3. Reschedule: `C-c C-s` on entry.
+4. Mark several entries with `m`, then `B` for bulk action.
+
+## Reference
 
 | Keys | Command | Opens |
 | --- | --- | --- |

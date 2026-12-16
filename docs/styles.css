@@ -280,3 +280,234 @@ body {
 .toc-link > span:last-child {
   min-width: 0;
 }
+
+/* Diagrams and walkthroughs */
+.diagram {
+  margin: 1rem 0 1.25rem;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+
+.diagram-title {
+  margin: 0 0 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.node {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.node code {
+  background: transparent;
+  padding: 0;
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: normal;
+}
+
+.node > span {
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.node small {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.node.accent {
+  border-color: rgba(168, 67, 43, 0.35);
+  background: #f9efe9;
+}
+
+.node.accent code {
+  color: var(--accent-dark);
+}
+
+.arrow {
+  align-self: center;
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 14px;
+}
+
+.flow-caption {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+  max-width: none;
+}
+
+.branches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.branch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+  min-width: 0;
+}
+
+.branch-label {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.branch .node {
+  min-height: 0;
+  padding: 6px 8px;
+  background: var(--card);
+}
+
+.branch .node.accent {
+  background: #f9efe9;
+}
+
+/* Split-window diagram */
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.split-card {
+  padding: 10px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.split-label {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.split-label code {
+  background: transparent;
+  padding: 0;
+  font-size: 11px;
+}
+
+.split-h {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 6px;
+  height: 96px;
+}
+
+.split-v {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  height: 96px;
+}
+
+.pane {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(33, 31, 27, 0.25);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 11px;
+}
+
+.pane.accent {
+  border-color: rgba(168, 67, 43, 0.4);
+  background: #f9efe9;
+  color: var(--accent-dark);
+}
+
+/* Numbered how-to steps */
+.book ol {
+  list-style: none;
+  padding-left: 0;
+  counter-reset: step;
+}
+
+.book ol li {
+  position: relative;
+  margin: 0.45rem 0;
+  padding-left: 1.75rem;
+  counter-increment: step;
+  max-width: 68ch;
+}
+
+.book ol li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.2rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 11px;
+  color: var(--accent-dark);
+}
+
+@media print {
+  .diagram {
+    break-inside: avoid;
+  }
+}
+
+@media (max-width: 640px) {
+  .flow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .flow .node {
+    width: 100%;
+  }
+
+  .flow .arrow {
+    align-self: center;
+    transform: rotate(90deg);
+    line-height: 1;
+  }
+}

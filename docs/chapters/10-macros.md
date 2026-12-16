@@ -1,19 +1,31 @@
 # Macros and registers
 
-Record, replay, stash, jump back.
+A macro records keystrokes for replay. A register stores text, a position, a window or rectangle; bookmarks are named jumps you can revisit.
 
-| Want | Use |
-| --- | --- |
-| Record macro | `C-x (` |
-| End macro | `C-x )` |
-| Call macro | `C-x e` |
-| Bind macro | `C-x C-k b` |
-| Save point / jump | `C-x r SPC` / `C-x r j` |
-| Copy / insert register | `C-x r s` / `C-x r i` |
-| Rectangles | `C-x r t` / `C-x r k` / `C-x r y` |
-| Bookmark | `C-x r m` / `C-x r b` |
+<div class="diagram"><p class="diagram-title">Macro loop</p><div class="flow"><div class="node accent"><code>C-x (</code><small>record</small></div><span class="arrow">→</span><div class="node"><code>Do edits</code><small>once</small></div><span class="arrow">→</span><div class="node"><code>C-x )</code><small>end</small></div><span class="arrow">→</span><div class="node"><code>C-x e</code><small>replay</small></div></div><p class="flow-caption">Bind a macro to a key with C-x C-k b. Name it with C-x C-k n. Store a position with C-x r SPC, return with C-x r j.</p></div>
 
-## Keys
+## Pick between
+
+| Need | Use | Why |
+| --- | --- | --- |
+| Record macro | `C-x (` | Starts recording |
+| End macro | `C-x )` | Saves recording |
+| Call macro | `C-x e` | Replays last |
+| Bind macro to key | `C-x C-k b` | Permanent shortcut |
+| Name macro | `C-x C-k n` | Save in command history |
+| Save point | `C-x r SPC` | Return with `C-x r j` |
+| Copy / insert register | `C-x r s` / `C-x r i` | Text storage |
+| Rectangle | `C-x r t` / `C-x r k` / `C-x r y` | Column edits |
+| Bookmarks | `C-x r m` / `C-x r b` | Named file jumps |
+
+## How to
+
+1. Record: `C-x (`, do a fixed edit, `C-x )`.
+2. Replay on each line/place: `C-x e`.
+3. Save your current spot: `C-x r SPC`, work elsewhere, `C-x r j` returns.
+4. Bookmark a file: `C-x r m`, reopen with `C-x r b`.
+
+## Reference
 
 | Keys | Command | Opens |
 | --- | --- | --- |

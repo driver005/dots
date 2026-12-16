@@ -1,21 +1,35 @@
 # Org
 
-Outline, tasks, links, clocks, export.
+Org is an outline where headings are data. Fold with `TAB`; act from the heading or item under cursor. Tasks, dates, tags, links, code and clocks live in one file.
 
-| Want | Use |
-| --- | --- |
-| Fold / unfold | `TAB` / `S-TAB` |
-| New heading | `M-RET` |
-| TODO state | `C-c C-t` |
-| Schedule / deadline | `C-c C-s` / `C-c C-d` |
-| Tags / refile | `C-c C-q` / `C-c C-w` |
-| Context action | `C-c C-c` |
-| Link insert / open | `C-c C-l` / `C-c C-o` |
-| Edit source block | `C-c '` |
-| Export | `C-c C-e` |
-| Tangle / run code | `C-c C-v t` / `C-c C-v e` |
+<div class="diagram"><p class="diagram-title">Org change loop</p><div class="flow"><div class="node accent"><code>M-RET</code><small>new heading</small></div><span class="arrow">→</span><div class="node"><code>C-c C-t</code><small>TODO</small></div><span class="arrow">→</span><div class="node"><code>C-c C-s</code><small>schedule</small></div><span class="arrow">→</span><div class="node"><code>C-c C-q</code><small>tags</small></div><span class="arrow">→</span><div class="node"><code>C-c C-w</code><small>refile</small></div><span class="arrow">→</span><div class="node"><code>C-c o a</code><small>agenda</small></div></div><p class="flow-caption">C-c C-e exports. C-c ' edits a source block. C-c C-v t tangles, C-c C-v e runs code.</p></div>
 
-## Keys
+## Pick between
+
+| Need | Use | Notes |
+| --- | --- | --- |
+| Fold / unfold | `TAB` / `S-TAB` | Heading visibility |
+| New heading | `M-RET` | Same level |
+| New TODO heading | `M-S-RET` | — |
+| Cycle TODO | `C-c C-t` | — |
+| Schedule / deadline | `C-c C-s` / `C-c C-d` | Dates |
+| Tags / refile | `C-c C-q` / `C-c C-w` | Move subtree |
+| Context action | `C-c C-c` | Checkbox, table, block |
+| Insert / open link | `C-c C-l` / `C-c C-o` | — |
+| Edit source block | `C-c '` | Dedicated buffer |
+| Export | `C-c C-e` | Dispatch |
+| Tangle / run block | `C-c C-v t` / `C-c C-v e` | Babel |
+| Clock in / out / jump | `C-c C-x TAB` / `C-c C-x C-o` / `C-c C-x C-j` | Time |
+| Archive | `C-c $` | Subtree |
+
+## How to
+
+1. Create a task: `M-RET`, type title, `C-c C-t`, pick TODO.
+2. Schedule it: `C-c C-s`, pick a date.
+3. Move it into a project: `C-c C-w`, choose heading.
+4. Work on a code block: `C-c '` edits it; `C-c C-v e` runs it.
+
+## Reference
 
 | Keys | Command | Opens |
 | --- | --- | --- |

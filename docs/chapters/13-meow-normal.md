@@ -1,23 +1,38 @@
 # Meow normal state
 
-Select first, then act. A motion selects; a command applies.
+Normal is the control state. Motion selects first; command acts on that selection. There is no visual mode. `i` enters insert, `ESC` returns, `SPC` opens keypad.
 
-| Want | Use |
-| --- | --- |
-| Move / select | `h` `j` `k` `l`, words `w` `e`, line `x` |
-| Insert text | `i` (type); `ESC` back |
-| Insert mode on next line | `A` / `I` |
-| Kill selection | `s` |
-| Delete selection, keep kill ring | `S` |
-| Yank | `p` |
-| Copy to kill ring | `y` |
-| Cancel selection | `g` |
-| Search / visit | `n` / `v` |
-| Open keypad | `SPC` |
-| Digits expand selection | `0`…`9` |
-| Repeat | `'` |
+<div class="diagram"><p class="diagram-title">Selection first</p><div class="flow"><div class="node accent"><code>Motion</code><small>h j k l, w, x</small></div><span class="arrow">→</span><div class="node"><code>Selection</code><small>active region</small></div><span class="arrow">→</span><div class="node"><code>Operator</code><small>s, S, c, r, y, p</small></div></div><p class="flow-caption">Normal --i--> Insert --ESC--> Normal. Normal --SPC--> Keypad --ESC--> Normal. Digits 0-9 extend selection by N units.</p></div>
 
-## Keys
+## Pick between
+
+| Need | Use | Notes |
+| --- | --- | --- |
+| Select word / symbol / line | `w` / `W` / `x` | Then operator |
+| Move | `h` `j` `k` `l` | Selects in normal |
+| Insert text | `i` | `ESC` back to normal |
+| Append after cursor | `a` | — |
+| Open line below / above | `A` / `I` | Opens in insert |
+| Kill selection | `s` | Kill ring |
+| Delete selection no kill ring | `S` | Keeps clipboard |
+| Copy selection to kill ring | `y` | — |
+| Yank | `p` | Paste |
+| Replace selection with clipboard | `r` | — |
+| Undo | `u` | `U` undo in selection |
+| Cancel selection | `g` | — |
+| Search / visit | `n` / `v` | — |
+| Open keypad | `SPC` | No modifiers |
+| Repeat | `'` | Repeat last command |
+
+## How to
+
+1. Select a word: `w`; kill: `s`; paste: `p`.
+2. Insert text: `i`, type, `ESC`.
+3. Delete without clipboard: select, `S`.
+4. Cancel a selection and start over: `g`.
+5. Type a chord without Ctrl: `SPC` then keypad keys.
+
+## Reference
 
 | Keys | Command | Opens |
 | --- | --- | --- |

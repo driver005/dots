@@ -1,19 +1,31 @@
 # Emacs Lisp / prog
 
-Evaluate, compile, inspect Lisp.
+Evaluate Lisp by region, defun or sexp; results appear in echo area. Compile bytecode from the buffer or file. Helpful opens docs for the symbol at point.
 
-| Want | Use |
-| --- | --- |
-| Eval region / buffer | `C-c C-e` |
-| Eval defun | `M-C-x` |
-| Eval last sexp | `C-x C-e` |
-| Compile buffer / file | `C-c C-b` / `C-c C-f` |
-| Helpful at point | `C-c C-d` |
-| Macro expand | `C-c e` |
-| Indent sexp | `C-M-q` |
-| Fill defun | `M-q` |
+<div class="diagram"><p class="diagram-title">Lisp edit loop</p><div class="flow"><div class="node accent"><code>C-c C-e</code><small>eval region/buffer</small></div><span class="arrow">→</span><div class="node"><code>Echo</code><small>result</small></div><span class="arrow">→</span><div class="node"><code>C-c C-b</code><small>byte-compile</small></div><span class="arrow">→</span><div class="node"><code>C-c C-d</code><small>helpful at point</small></div></div><p class="flow-caption">M-C-x evals defun. C-x C-e evals the sexp before point. M-: evals an expression in the minibuffer.</p></div>
 
-## Keys
+## Pick between
+
+| Need | Use | Notes |
+| --- | --- | --- |
+| Eval region or buffer | `C-c C-e` | Whole buffer if no region |
+| Eval defun | `M-C-x` | Safer than whole buffer |
+| Eval last sexp | `C-x C-e` | Expression before point |
+| Eval expression | `M-:` | Minibuffer |
+| Byte-compile buffer / file | `C-c C-b` / `C-c C-f` | Warnings |
+| Helpful at point | `C-c C-d` | Docs and source |
+| Macro expand | `C-c e` | macrostep |
+| Indent sexp | `C-M-q` | prog-indent-sexp |
+| Fill defun | `M-q` | prog-fill-reindent-defun |
+
+## How to
+
+1. Change a defun: `M-C-x` evals it immediately.
+2. Run a region: select it, `C-c C-e`.
+3. Check warnings: `C-c C-b`.
+4. Inspect a function: `C-c C-d` with point on it.
+
+## Reference
 
 | Keys | Command | Opens |
 | --- | --- | --- |

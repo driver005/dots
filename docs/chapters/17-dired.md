@@ -1,23 +1,42 @@
 # Dired
 
-Folder listing. Batch work and file operations. `l` enters, `h` is Meow left.
+Dired is a folder buffer. The cursor line is a file; marks choose files for commands. `l` enters a folder or opens a file, `h` is Meow left motion, `^` goes up.
 
-| Want | Use |
-| --- | --- |
-| Open file or folder | `l` or `RET` |
-| Other window | `o` |
-| Up directory | `^` |
-| Insert subdir | `i` |
-| Mark / unmark / toggle | `m` / `u` / `t` |
-| Mark by regexp | `% m` |
-| Copy / rename / delete | `C` / `R` / `D` |
-| Delete flagged | `x` |
-| Create directory | `+` |
-| Rename all in place | `C-c C-p` |
-| Find regexp in marked files | `A` / `Q` |
-| Revert | `g` |
+<div class="diagram"><p class="diagram-title">One Dired line</p><div class="flow"><div class="node accent"><code>Line</code><small>file or folder</small></div><span class="arrow">→</span><div class="node"><code>l or RET</code><small>open</small></div><span class="arrow">→</span><div class="node"><code>m</code><small>mark</small></div><span class="arrow">→</span><div class="node"><code>C / R / D</code><small>copy / rename / delete</small></div><span class="arrow">→</span><div class="node"><code>x</code><small>delete flagged</small></div></div><p class="flow-caption">i inserts a subdirectory. C-c C-p turns the listing into editable text (wdired). Q finds and replaces across marked files.</p></div>
 
-## Keys
+## Pick between
+
+| Need | Use | Notes |
+| --- | --- | --- |
+| Open file or folder | `l` or `RET` | l replaces redisplay |
+| Open in other window | `o` | — |
+| Open and replace listing | `a` | find-alternate-file |
+| View read-only | `v` | — |
+| Up directory | `^` | Parent |
+| Insert subdir | `i` | Inline listing |
+| Mark / unmark / toggle | `m` / `u` / `t` | For batch |
+| Mark by regexp | `% m` | Pattern |
+| Copy / rename / delete | `C` / `R` / `D` | Marked files |
+| Delete flagged | `x` | — |
+| Create directory | `+` | — |
+| Rename in place | `C-c C-p` | wdired |
+| Find regexp / replace | `A` / `Q` | Marked files |
+| Compress | `Z` | — |
+| Shell on file | `!` / `&` | Sync / async |
+| Copy filename | `w` | Kill ring |
+| Sort / revert | `s` / `g` | — |
+| Hide details / subdir | `(` / `$` | `M-$` hides all |
+| Quit | `q` | Buried window |
+
+## How to
+
+1. Enter a folder: move to line, press `l`.
+2. Go up: `^`.
+3. Copy three files: `m` on each, then `C`, type target path.
+4. Rename many: `C-c C-p`, edit names inline, finish with `C-c C-c`.
+5. Find/replace in marked files: mark with `m`, then `Q`.
+
+## Reference
 
 | Keys | Command | Opens |
 | --- | --- | --- |

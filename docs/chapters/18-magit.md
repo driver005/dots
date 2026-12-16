@@ -1,21 +1,41 @@
 # Magit
 
-Git status buffer. `h` opens every Magit action.
+Magit shows git state as sections. Keys act on the section at point or open a menu. `h` opens every action; `?` is the same dispatch. `s` stages, `u` unstages, `c` commits.
 
-| Want | Use |
-| --- | --- |
-| All actions | `h` or `?` |
-| Stage / unstage | `s` / `u` (all: `S` / `U`) |
-| Commit | `c` |
-| Diff / log | `d` / `l` |
-| Fetch / pull / push | `f` / `F` / `P` |
-| Branch / merge / rebase | `b` / `m` / `r` |
-| Stash / tag | `z` / `t` |
-| Reset / revert | `X` / `V` |
-| Run command / git command | `!` / `:` |
-| Refresh | `g` / `G` |
+<div class="diagram"><p class="diagram-title">Git loop in Magit</p><div class="flow"><div class="node accent"><code>C-x g</code><small>status</small></div><span class="arrow">→</span><div class="node"><code>s / u</code><small>stage / unstage file</small></div><span class="arrow">→</span><div class="node"><code>c</code><small>commit</small></div><span class="arrow">→</span><div class="node"><code>l</code><small>log</small></div><span class="arrow">→</span><div class="node"><code>P / F / f</code><small>push / pull / fetch</small></div></div><p class="flow-caption">S stages all modified, U unstages all. g refreshes current buffer. G refreshes all. TAB toggles a section.</p></div>
 
-## Keys
+## Pick between
+
+| Need | Use | Notes |
+| --- | --- | --- |
+| All actions | `h` or `?` | Transient menu |
+| Stage file / all modified | `s` / `S` | — |
+| Unstage file / all | `u` / `U` | — |
+| Commit | `c` | Commit buffer |
+| Diff / log | `d` / `l` | Refresh: `g` |
+| Fetch / pull / push | `f` / `F` / `P` | Remote sync |
+| Branch / merge / rebase | `b` / `m` / `r` | — |
+| Stash / tag | `z` / `t` | — |
+| Cherry-pick / apply | `A` / `a` | — |
+| Reset / revert | `X` / `V` | Dangerous |
+| Apply / create patch | `w` / `W` | — |
+| Run / git command | `!` / `:` | Arbitrary |
+| Ediff dwim / ediff | `e` / `E` | Resolve conflicts |
+| Refresh current / all | `g` / `G` | — |
+| Toggle section | `TAB` | — |
+| Visit thing | `RET` | — |
+| Browse / copy thing | `C-c C-o` / `C-c C-w` | — |
+| Forge | `N` | GitHub/GitLab |
+
+## How to
+
+1. Open status: `C-x g`.
+2. Stage one file: move to hunk/file, `s`; unstage `u`.
+3. Commit: `c`, write message, finish.
+4. Push: `P`, confirm.
+5. Forgot a key: `h`.
+
+## Reference
 
 | Keys | Command | Opens |
 | --- | --- | --- |

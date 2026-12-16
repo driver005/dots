@@ -1,21 +1,34 @@
 # Config menus (C-c)
 
-Your `C-c` menu. Global keys added by this config.
+`C-c` is the user key space. This config groups it by task: AI, text, Org, roam, keys, reload. Every subkey is global.
 
-| Want | Use |
-| --- | --- |
-| Search keys here | `C-c K` |
-| Reload config | `C-c C-l` |
-| Diagnostics | `C-c f` |
-| Ripgrep menu | `C-c s` |
-| Translate | `C-c g` |
-| AI menu | `C-c A` |
-| Text variants / rotate | `C-c v` |
-| Org / Org-roam | `C-c o` / `C-c n` |
-| Multiple cursors | `C-c m` |
-| Window hydra | `C-c w` |
+<div class="diagram"><p class="diagram-title">C-c groups</p><div class="branches"><div class="branch"><p class="branch-label">AI</p><div class="node"><code>C-c A</code><small>chat, agent, commit, model, lookup</small></div></div><div class="branch"><p class="branch-label">text</p><div class="node"><code>C-c v</code><small>rotate, string styles</small></div></div><div class="branch"><p class="branch-label">Org</p><div class="node"><code>C-c o</code><small>agenda, capture, switch</small></div><div class="node"><code>C-c n</code><small>roam</small></div></div><div class="branch"><p class="branch-label">tools</p><div class="node"><code>C-c K</code><small>key search</small></div><div class="node"><code>C-c C-l</code><small>reload</small></div><div class="node"><code>C-c f</code><small>diagnostics</small></div></div><div class="branch"><p class="branch-label">search and edit</p><div class="node"><code>C-c r</code><small>ripgrep</small></div><div class="node"><code>C-c q</code><small>visual replace</small></div><div class="node"><code>C-c m</code><small>cursors</small></div><div class="node"><code>C-c w</code><small>windows</small></div></div></div><p class="flow-caption">C-c A o looks up the symbol online. C-c A O chooses the lookup provider. C-c A g writes a commit message.</p></div>
 
-## Keys
+## Pick between
+
+| Need | Use | Why |
+| --- | --- | --- |
+| Find a key in this buffer | `C-c K` | Searchable binding list |
+| Reload config | `C-c C-l` | After editing dotfiles |
+| Diagnostics | `C-c f` | Flymake list |
+| Ripgrep menu | `C-c s` | Extra ripgrep actions |
+| Visual replace | `C-c q` | vr/query-replace |
+| Translate | `C-c g` | gt |
+| AI commands | `C-c A` | Prefix menu |
+| Text variants | `C-c v` | rotate and inflect |
+| Org / roam | `C-c o` / `C-c n` | Prefix menus |
+| Multiple cursors | `C-c m` | Hydra |
+| Window hydra | `C-c w` | ace-window hydra |
+| Themes | `C-c T` | consult-theme |
+
+## How to
+
+1. Start a chat: `C-c A e`.
+2. Look up a symbol online: `C-c A o`.
+3. Change identifier style: `C-c v i s` (snake).
+4. Find which key does something: `C-c K`.
+
+## Reference
 
 | Keys | Command | Opens |
 | --- | --- | --- |
