@@ -62,11 +62,10 @@
 
 (advice-add 'set-auto-mode :around #'+perf-large-file-auto-mode-a)
 
-;; Centaur auto-starts Eglot in every prog-mode buffer. jdtls on a Gradle
-;; workspace imports every project and floods Emacs; make Java/LSP manual.
+;; Centaur auto-starts Eglot in every prog-mode buffer, including Java via
+;; jdtls. Skip only large files so mode setup stays fast.
 (defun +perf-eglot-auto-skip-p ()
-  (or (+perf-large-file-p)
-      (derived-mode-p 'java-mode 'java-ts-mode)))
+  (+perf-large-file-p))
 
 (defun +perf-eglot-ensure-a (orig)
   (unless (+perf-eglot-auto-skip-p)
