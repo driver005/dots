@@ -20,6 +20,7 @@
 ;; `M-x package-vc-install-selected-packages' installs them on demand.
 
 (dolist (file '("performance"
+                "format"
                 "toggles"
                 "lookup"
                 "modes"
