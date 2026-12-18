@@ -8,7 +8,8 @@
   :config
   (setq meow-cheatsheet-layout meow-cheatsheet-layout-qwerty
         meow-keypad-leader-dispatch "C-c"
-        meow-keypad-message t)
+        meow-keypad-message t
+        meow-use-clipboard t)
   (defun +meow-delete-selection ()
     "Delete the active selection without adding it to the kill ring.
 With no selection, delete the character at point like `meow-delete'."
