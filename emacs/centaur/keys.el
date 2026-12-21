@@ -118,7 +118,9 @@ With no selection, delete the character at point like `meow-delete'."
      '("=" . +my/toggle-bool-or-inc)
      '("+" . +my/toggle-bool-or-dec)
      '("<" . +meow-indent-left)
-     '(">" . +meow-indent-right)))
+     '(">" . +meow-indent-right)
+     '("?" . xref-find-references)
+     '("/" . xref-find-definitions)))
   (+meow-setup)
   (meow-global-mode 1))
 
