@@ -19,6 +19,20 @@ With no selection, delete the character at point like `meow-delete'."
           (delete-region (region-beginning) (region-end))
           (meow-cancel-selection))
       (meow-delete)))
+  (defun +meow-indent-right (&optional arg)
+    "Indent selected lines (or current line) right by `tab-width'."
+    (interactive "p")
+    (let ((beg (if (region-active-p) (region-beginning) (line-beginning-position)))
+          (end (if (region-active-p) (region-end) (line-end-position))))
+      (indent-rigidly beg end (* tab-width (or arg 1)))))
+
+  (defun +meow-indent-left (&optional arg)
+    "Indent selected lines (or current line) left by `tab-width'."
+    (interactive "p")
+    (let ((beg (if (region-active-p) (region-beginning) (line-beginning-position)))
+          (end (if (region-active-p) (region-end) (line-end-position))))
+      (indent-rigidly beg end (- (* tab-width (or arg 1))))))
+
   (defun +meow-setup ()
     "QWERTY layout from Meow's KEYBINDING_QWERTY plus local extras."
     (meow-motion-define-key
@@ -102,7 +116,9 @@ With no selection, delete the character at point like `meow-delete'."
      '("'" . repeat)
      '("<escape>" . ignore)
      '("=" . +my/toggle-bool-or-inc)
-     '("+" . +my/toggle-bool-or-dec)))
+     '("+" . +my/toggle-bool-or-dec)
+     '("<" . +meow-indent-left)
+     '(">" . +meow-indent-right)))
   (+meow-setup)
   (meow-global-mode 1))
 
