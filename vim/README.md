@@ -1,7 +1,24 @@
 # Vim config (ported from LazyVim)
 
-Scope: **C (max parity, equivalent plugins)**.  
+Scope: **C (max parity, equivalent plugins)**, split **S2 (per-topic)**.  
 Source inspected: `../nvim/lazyvim.json`, `../nvim/lua/config/*`, `../nvim/lua/plugins/*`.
+
+## Layout
+
+```text
+vim/
+  vimrc                  # entrypoint (sources config/*)
+  config/
+    options.vim          # options + cppm filetype + secrets load
+    keymaps.vim          # core keymaps
+    autocmds.vim         # spell/checktime/trim/autosave/session-scratch
+    plugins.vim          # vim-plug declarations
+    ui.vim               # colors/airline/startify/which-key
+    search.vim           # fzf/NERDTree/yankring/undotree/motion
+    git.vim              # fugitive/gitgutter
+    lsp.vim              # COC (LSP+completion) + ALE fallback
+    tools.vim            # tasks/quickfix/markdown/AI/tests/debug
+```
 
 ## Use
 
@@ -10,7 +27,7 @@ Source inspected: `../nvim/lazyvim.json`, `../nvim/lua/config/*`, `../nvim/lua/p
 vim -u ~/dots/vim/vimrc
 
 # or symlink as main vimrc
-ln -sfn ~/dots/vim/vimrc ~/.vimrc
+ln -sfnv ~/dots/vim/vimrc ~/.vimrc
 ```
 
 First launch bootstraps `vim-plug` (if `curl` exists), then run:
@@ -18,6 +35,8 @@ First launch bootstraps `vim-plug` (if `curl` exists), then run:
 ```vim
 :PlugInstall
 ```
+
+COC installs extensions via `g:coc_global_extensions` on first run (needs Node.js).
 
 ## Behavior ported (from LazyVim config)
 
@@ -33,54 +52,46 @@ First launch bootstraps `vim-plug` (if `curl` exists), then run:
 - auto-save visited file buffers (5s debounce + on leave/focus lost)
 - restore last session per cwd, else open `*scratch*` buffer
 
-## Equivalent plugin map
+## Plugin choices (VimAwesome popularity / requested)
 
-| LazyVim / Neovim | Vim equivalent |
-|---|---|
-| lazy.nvim / LazyVim | `vim-plug` |
-| telescope.nvim | `fzf` + `fzf.vim` + `vim-rooter` |
-| oil.nvim | `vim-dirvish` (+ `vim-eunuch`) |
-| neogit / diffview | `vim-fugitive` + `gv.vim` |
-| gitsigns | `vim-gitgutter` |
-| nvim-lspconfig + lang extras | `yegappan/lsp` (Vim9 LSP, uses system LSP servers) |
-| blink.cmp | `asyncomplete.vim` + LSP completion |
-| trouble/diagnostics UI | quickfix/loclist + `vim-qf` |
-| treesitter/context | Vim syntax + `context.vim` |
-| aerial outline | `tagbar` (`vista` optional alternative) |
-| overseer tasks | `asyncrun.vim` (+ `vim-dispatch` style workflow) |
-| lualine/bufferline | `lightline.vim` + `vim-buftabline` |
-| noice/edgy/dropbar/dressing | dropped (no Vim-native equivalent) |
-| mini.surround | `vim-surround` |
-| mini.comment | `vim-commentary` |
-| mini.move | `vim-move` + Alt-j/k maps |
-| yanky | `vim-yankstack` |
-| inc-rename | LSP rename (`<leader>rn`) |
-| dial | `vim-speeddating`/manual maps (partial) |
-| persistence session | built-in `mksession` + autocmd (cwd session) |
-| guess-indent | `vim-sleuth` |
-| which-key | `vim-which-key` |
-| markdown-preview | `markdown-preview.nvim` |
-| catppuccin | `catppuccin/vim` |
-| refactor/search-replace | `ctrlsf.vim` (+ quickfix) |
-| rest.nvim | `vim-rest-console` |
-| img-clip/emoji/cursorword | approx: emoji/cursorword plugins (img-clip partial) |
-| codecompanion/mcphub/minuet/tabby blink | `copilot.vim` + `vim-tabby` (choose available) |
-| nvim-dap + test.core | `vimspector` + `vim-test` (best-effort) |
+| Feature | Plugin | Why |
+|---|---|---|
+| Fuzzy find/grep | `fzf` + `fzf.vim` + `vim-rooter` | Top modern fuzzy workflow |
+| Explorer | `NERDTree` (+ git plugin) | Most popular (27,440 pm) |
+| Git | `vim-fugitive`, `gv.vim`, `vim-gitgutter`, `vim-rhubarb` | Top Git stack |
+| LSP/completion | `coc.nvim` | Max ecosystem (requested) |
+| Lint/fix fallback | `ALE` | Popular fallback |
+| Statusline/tabline | `vim-airline` + themes | More popular than lightline |
+| Comments | `nerdcommenter` | More popular than commentary |
+| Surround/sleuth/repeat/unimpaired/abolish | tpope plugins | Staples |
+| Yank history | `YankRing` | More popular by pm |
+| Undo tree | `undotree` | Popular undo UI |
+| Start screen | `vim-startify` | Popular |
+| Motion | `vim-easymotion` | Popular |
+| Auto pairs | `delimitMate` | More popular than auto-pairs |
+| Multi-cursor | `vim-visual-multi` | Popular |
+| Tags | `tagbar` + `vim-gutentags` | Popular outline/tags |
+| Search/replace | `ctrlsf.vim` | Popular |
+| Align | `vim-easy-align` | Powerful/popular |
+| Snippets | `UltiSnips` + `vim-snippets` | Top snippet stack |
+| Markdown preview | `instant-markdown` | More popular by pm |
+| DB | `vim-dadbod` + `vim-dadbod-ui` | DB workflow |
+| AI | `copilot.vim` + `vim-tabby` | AI completion |
+| Test/debug | `vim-test` + `vdebug` | Popular |
 
 ## Dropped / partial (Neovim-only)
 
-- LazyVim UI/UX framework, lazy.nvim Lua plugin specs, `vim.ui`/Lua APIs as-is.
-- Treesitter, blink.cmp, telescope.nvim Lua ecosystem, noice, edgy, dropbar, dressing.
-- DAP/lang extras bundle parity (only core LSP/debug/test equivalents wired).
-- Custom Neovim Lua modules (`lua/config/tabby_blink.lua`, overseer Lua components, codecompanion/mcphub) replaced by Vim plugins.
+- LazyVim/Lua plugin stack, treesitter, blink/telescope Lua ecosystem, noice/edgy/dropbar.
+- Custom Neovim Lua modules (`tabby_blink`, overseer components, codecompanion/mcphub).
 
 ## Key maps (high value)
 
 - `<leader>ff` files, `<leader>sg` ripgrep, `<leader>fb` buffers, `<leader>fr` history
-- `<leader>e` / `-` dir editor (Dirvish)
-- `gd gr gi gy K <leader>rn <leader>ca [d ]d` LSP
+- `<leader>e` NERDTree toggle, `-` NERDTree find
+- `gd gr gi gy K <leader>rn <leader>ca [d ]d` COC LSP
 - `<leader>gg` fugitive, `]h/[h` hunks
 - `<leader>oo` quickfix, `<leader>or` AsyncRun
-- `<leader>tt/tT/ts/tl` tests, vimspector HUMAN mappings
+- `<leader>u` undotree, `<leader>p` YankRing
+- `<leader>tt/tT/ts/tl` tests, `<leader>dd` vdebug
 - `<leader>mp` markdown preview
 - `Ctrl-l` accept Copilot suggestion (insert), `<leader>cT` Tabby
