@@ -168,6 +168,9 @@ stow --no-folding .
 # (~/.config/starship.toml is a plain file, not a stow-managed dir).
 ln -sfnv "$PWD/starship/starship.toml" "$HOME/.config/starship.toml"
 
+# Vim: symlink our config to ~/.vimrc (Vim reads ~/.vimrc; repo keeps vim/vimrc).
+ln -sfnv "$PWD/vim/vimrc" "$HOME/.vimrc"
+
 
 if [ "$INSTALL_2K_TOOLS" = true ]; then
     # Install 2kabhishek CLI tools (tdo, mkrepo, ghpm, git-sync, cmtr, gitrim)

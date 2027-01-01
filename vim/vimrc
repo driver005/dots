@@ -1,0 +1,612 @@
+" Vim config ported from LazyVim setup (scope C: max parity, equivalent plugins)
+" Target: Vim 9.2+ (Vim9script)
+
+if !has('vim9script')
+  finish
+endif
+vim9script
+
+# ---------- Leader ----------
+g:mapleader = " "
+g:maplocalleader = " "
+
+# ---------- Basics / options (from lua/config/options.lua) ----------
+set encoding=utf-8
+set nocompatible
+filetype plugin indent on
+syntax on
+
+set number
+set relativenumber
+set signcolumn=yes
+set cursorline
+set wrap
+set linebreak
+set breakindent
+set termguicolors
+set background=dark
+set mouse=a
+set clipboard=unnamedplus
+set updatetime=200
+set timeoutlen=400
+set ignorecase
+set smartcase
+set incsearch
+set hlsearch
+set splitbelow
+set splitright
+set scrolloff=4
+set sidescrolloff=8
+set laststatus=2
+set showmode
+set wildmenu
+set wildmode=longest:full,full
+set completeopt=menuone,noselect,popup
+set hidden
+set autoread
+set undofile
+set swapfile
+set nobackup
+set writebackup
+set confirm
+set expandtab
+set shiftwidth=2
+set tabstop=2
+set softtabstop=2
+set smartindent
+set shiftround
+set foldmethod=indent
+set foldlevel=99
+set list
+set listchars=tab:»\ ,trail:·,nbsp:␣
+
+# Bigger recentf/savehist (LazyVim shada/history)
+set history=1000
+set viminfo=!,'1000,<100,s10,h
+
+# Bazel errorformat fix: keep real ERROR:file:line:col matches, drop bogus continuation junk.
+&errorformat = "%EERROR: %f:%l:%c: %m," .. &errorformat .. ",%-G%.%#"
+
+# Disable legacy providers/plugins we don't need
+g:loaded_perl_provider = 0
+g:loaded_ruby_provider = 0
+g:loaded_node_provider = 0
+g:loaded_python3_provider = 0
+
+# ---------- filetype tweaks ----------
+augroup filetype_cppm
+  autocmd!
+  autocmd BufRead,BufNewFile *.cppm setfiletype cpp
+augroup END
+
+# ---------- Load secrets from ~/.bashrc.secrets (env only if unset/empty) ----------
+def LoadSecrets()
+  var secrets = expand('~/.bashrc.secrets')
+  if !filereadable(secrets)
+    return
+  endif
+  for line in readfile(secrets)
+    var m = matchlist(line, '^\s*export\s\+\([A-Za-z_][A-Za-z0-9_]*\)=\(.*\)$')
+    if empty(m)
+      continue
+    endif
+    var key = m[1]
+    var val = m[2]
+    val = substitute(val, '^"\(.*\)"$', '\1', '')
+    val = substitute(val, "^'\\(.*\\)'$", '\1', '')
+    if empty(getenv(key))
+      setenv(key, val)
+    endif
+  endfor
+enddef
+LoadSecrets()
+
+# ---------- Keymaps (from lua/config/keymaps.lua) ----------
+# <C-g> = universal escape/quit
+nnoremap <silent> <C-g> <Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><CR>
+inoremap <silent> <C-g> <Esc>
+vnoremap <silent> <C-g> <Esc>
+onoremap <silent> <C-g> <Esc>
+cnoremap <C-g> <C-c>
+
+# Open current file with system app (xdg-open/start/open)
+def OpenWithSystemApp()
+  var path = expand('%:p')
+  if empty(path)
+    echohl WarningMsg | echom 'Buffer has no file' | echohl None
+    return
+  endif
+  var cmd: list<string>
+  if executable('xdg-open')
+    cmd = ['xdg-open', path]
+  elseif executable('open')
+    cmd = ['open', path]
+  elseif executable('wslview')
+    cmd = ['wslview', path]
+  elseif has('win32')
+    cmd = ['cmd.exe', '/c', 'start', '', path]
+  else
+    echohl WarningMsg | echom 'No system opener found' | echohl None
+    return
+  endif
+  job_start(cmd, {err_cb: (_, __) => {}})
+enddef
+nnoremap <silent> <leader>fo <ScriptCmd>OpenWithSystemApp()<CR>
+
+# Quality-of-life
+nnoremap <silent> <leader>w :write<CR>
+nnoremap <silent> <leader>q :quit<CR>
+nnoremap <silent> <leader>bd :bdelete<CR>
+nnoremap <silent> <leader>bn :bnext<CR>
+nnoremap <silent> <leader>bp :bprevious<CR>
+nnoremap <silent> <leader>e :Explore<CR>
+nnoremap <silent> - :Explore<CR>
+
+# Window nav
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+# Better indent keep selection
+vnoremap < <gv
+vnoremap > >gv
+
+# Move lines (mini.move equivalent)
+nnoremap <A-j> :m .+1<CR>==
+nnoremap <A-k> :m .-2<CR>==
+inoremap <A-j> <Esc>:m .+1<CR>==gi
+inoremap <A-k> <Esc>:m .-2<CR>==gi
+vnoremap <A-j> :m '>+1<CR>gv=gv
+vnoremap <A-k> :m '<-2<CR>gv=gv
+
+# ---------- Autocmds (from lua/config/autocmds.lua) ----------
+augroup spell_everywhere
+  autocmd!
+  autocmd FileType * {
+    if &buftype ==# ''
+      setlocal spell
+    endif
+  }
+augroup END
+
+augroup markdown_safe_foldmethod
+  autocmd!
+  autocmd FileType markdown setlocal foldmethod=indent
+augroup END
+
+# Continuous auto-revert
+augroup continuous_checktime
+  autocmd!
+  autocmd CursorHold,CursorHoldI,FocusGained,BufEnter * {
+    if &buftype ==# '' && !empty(bufname('%'))
+      silent! checktime
+    endif
+  }
+augroup END
+
+# Trim trailing whitespace on save (skip meaningful-whitespace filetypes and autosaves)
+augroup trim_whitespace
+  autocmd!
+  autocmd BufWritePre * {
+    if get(b:, 'autosaving', 0)
+      return
+    endif
+    if index(['markdown', 'diff', 'gitsendemail', 'mail'], &filetype) >= 0
+      return
+    endif
+    var view = winsaveview()
+    keeppatterns :%s/\s\+$//e
+    winrestview(view)
+  }
+augroup END
+
+# Auto-save visited buffers (debounced)
+var autosave_timers: dict<number> = {}
+def AutosaveEligible(bufnr: number): bool
+  if !bufexists(bufnr)
+    return false
+  endif
+  if getbufvar(bufnr, '&buftype') !=# ''
+    return false
+  endif
+  if !getbufvar(bufnr, '&modifiable') || !getbufvar(bufnr, '&modified')
+    return false
+  endif
+  var name = bufname(bufnr)
+  return !empty(name) && filereadable(name) == 1
+enddef
+
+def CancelAutosave(bufnr: number)
+  var key = string(bufnr)
+  if has_key(autosave_timers, key)
+    silent! timer_stop(autosave_timers[key])
+    remove(autosave_timers, key)
+  endif
+enddef
+
+def DoAutosave(bufnr: number)
+  CancelAutosave(bufnr)
+  if !AutosaveEligible(bufnr)
+    return
+  endif
+  setbufvar(bufnr, 'autosaving', 1)
+  var cur = bufnr('%')
+  try
+    if cur == bufnr
+      silent! noautocmd update
+    elseif bufwinnr(bufnr) > 0
+      execute ':' .. bufwinnr(bufnr) .. 'wincmd w'
+      silent! noautocmd update
+      execute ':' .. bufwinnr(cur) .. 'wincmd w'
+    else
+      execute 'silent! keepalt buffer ' .. bufnr
+      silent! noautocmd update
+      execute 'silent! keepalt buffer ' .. cur
+    endif
+  catch
+  endtry
+  if bufexists(bufnr)
+    setbufvar(bufnr, 'autosaving', 0)
+  endif
+enddef
+
+def ScheduleAutosave(bufnr: number)
+  if !AutosaveEligible(bufnr)
+    return
+  endif
+  CancelAutosave(bufnr)
+  autosave_timers[string(bufnr)] = timer_start(5000, (_) => DoAutosave(bufnr))
+enddef
+
+augroup auto_save_visited
+  autocmd!
+  autocmd TextChanged,TextChangedI,InsertLeave * ScheduleAutosave(bufnr('%'))
+  autocmd FocusLost,BufLeave * {
+    var b = bufnr('%')
+    CancelAutosave(b)
+    if AutosaveEligible(b)
+      setbufvar(b, 'autosaving', 1)
+      try
+        silent! noautocmd update
+      catch
+      endtry
+      setbufvar(b, 'autosaving', 0)
+    endif
+  }
+  autocmd BufDelete,BufWipeout * CancelAutosave(str2nr(expand('<abuf>')))
+augroup END
+
+# ---------- Session restore / *scratch* ----------
+def SessionFile(): string
+  var dir = expand('~/.vim/sessions')
+  if !isdirectory(dir)
+    mkdir(dir, 'p')
+  endif
+  var cwd = getcwd()
+  var name = substitute(cwd, '[^A-Za-z0-9_.-]', '%', 'g')
+  return dir .. '/' .. name .. '.vim'
+enddef
+
+def SaveSession()
+  if argc() > 0
+    return
+  endif
+  var f = SessionFile()
+  execute 'silent! mksession! ' .. fnameescape(f)
+enddef
+
+def RestoreSessionOrScratch()
+  if argc() > 0 || &diff
+    return
+  endif
+  if line('$') > 1 || getline(1) !=# ''
+    return
+  endif
+  if !empty(expand('%'))
+    return
+  endif
+  var session = SessionFile()
+  if filereadable(session)
+    execute 'silent! source ' .. fnameescape(session)
+    return
+  endif
+  setlocal buftype=nofile
+  setlocal bufhidden=hide
+  setlocal noswapfile
+  setlocal filetype=lua
+  setline(1, [
+    '-- *scratch*',
+    '-- This buffer is for text that is not saved to disk. Use it for notes or Lua.',
+    '',
+  ])
+  setlocal nomodified
+enddef
+
+augroup session_restore
+  autocmd!
+  autocmd VimEnter * RestoreSessionOrScratch()
+  autocmd VimLeavePre * SaveSession()
+augroup END
+
+# ---------- Plugin manager (vim-plug) ----------
+var plug_path = expand('~/.vim/autoload/plug.vim')
+var plug_installed = filereadable(plug_path)
+if !plug_installed && executable('curl')
+  silent execute '!curl -fLo ' .. shellescape(plug_path) .. ' --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
+  plug_installed = filereadable(plug_path)
+endif
+
+if plug_installed
+  plug#begin(expand('~/.vim/plugged'))
+
+  # Core/search/nav
+  Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+  Plug 'junegunn/fzf.vim'
+  Plug 'airblade/vim-rooter'
+  Plug 'justinmk/vim-dirvish'
+  Plug 'tpope/vim-eunuch'
+  Plug 'tpope/vim-unimpaired'
+  Plug 'tpope/vim-repeat'
+  Plug 'tpope/vim-sleuth'
+  Plug 'tpope/vim-surround'
+  Plug 'tpope/vim-commentary'
+  Plug 'tpope/vim-abolish'
+  Plug 'tpope/vim-obsession'
+
+  # Git
+  Plug 'tpope/vim-fugitive'
+  Plug 'tpope/vim-rhubarb'
+  Plug 'junegunn/gv.vim'
+  Plug 'airblade/vim-gitgutter'
+
+  # LSP / completion / lint / tasks
+  Plug 'yegappan/lsp'
+  Plug 'prabirshrestha/asyncomplete.vim'
+  Plug 'prabirshrestha/asyncomplete-lsp.vim'
+  Plug 'dense-analysis/ale'
+  Plug 'skywind3000/asyncrun.vim'
+  Plug 'romainl/vim-qf'
+
+  # UI
+  Plug 'catppuccin/vim', { 'as': 'catppuccin' }
+  Plug 'itchyny/lightline.vim'
+  Plug 'ap/vim-buftabline'
+  Plug 'liuchengxu/vim-which-key'
+  Plug 'wellle/context.vim'
+  Plug 'preservim/tagbar'
+  Plug 'Yggdroot/indentLine'
+  Plug 'itchyny/vim-cursorword'
+
+  # Editing/search
+  Plug 'maxbrunsfeld/vim-yankstack'
+  Plug 'matze/vim-move'
+  Plug 'dyng/ctrlsf.vim'
+  Plug 'junegunn/vim-easy-align'
+
+  # Markdown / rest / misc
+  Plug 'iamcco/markdown-preview.nvim', { 'do': 'cd app && npx --yes yarn install' }
+  Plug 'diepm/vim-rest-console'
+  Plug 'junegunn/vim-emoji'
+
+  # AI (equivalent stack; pick what is installed/available)
+  Plug 'github/copilot.vim'
+  Plug 'TabbyML/vim-tabby'
+
+  # Tests / debug (best-effort)
+  Plug 'vim-test/vim-test'
+  Plug 'puremourning/vimspector'
+
+  plug#end()
+endif
+
+# ---------- Plugin config ----------
+# Colorscheme
+silent! colorscheme catppuccin_mocha
+
+# Lightline
+g:lightline = {
+  'colorscheme': 'catppuccin_mocha',
+  'active': {
+    'left': [['mode', 'paste'], ['gitbranch', 'readonly', 'filename', 'modified']],
+    'right': [['lineinfo'], ['percent'], ['fileformat', 'fileencoding', 'filetype']]
+  },
+  'component_function': {'gitbranch': 'FugitiveHead'}
+}
+
+# Buftabline
+g:buftabline_show = 1
+g:buftabline_numbers = 2
+
+# FZF / rooter
+g:rooter_patterns = ['.git', 'Makefile', 'package.json', 'Cargo.toml', 'go.mod', 'BUILD', 'WORKSPACE']
+nnoremap <silent> <leader><space> :Files<CR>
+nnoremap <silent> <leader>ff :Files<CR>
+nnoremap <silent> <leader>fr :History<CR>
+nnoremap <silent> <leader>fb :Buffers<CR>
+nnoremap <silent> <leader>sg :Rg<CR>
+nnoremap <silent> <leader>sb :BLines<CR>
+nnoremap <silent> <leader>sh :Helptags<CR>
+nnoremap <silent> <leader>sc :Commands<CR>
+
+# Dirvish (oil-like directory editing)
+g:dirvish_mode = ':sort ,^.*[\/],'
+nnoremap <silent> <leader>e :Dirvish<CR>
+nnoremap <silent> - :Dirvish %:p:h<CR>
+
+# Git
+nnoremap <silent> <leader>gg :Git<CR>
+nnoremap <silent> <leader>gs :Git<CR>
+nnoremap <silent> <leader>gd :Gdiffsplit<CR>
+nnoremap <silent> <leader>gb :Git blame<CR>
+nnoremap <silent> <leader>gl :GV<CR>
+nnoremap <silent> ]h :GitGutterNextHunk<CR>
+nnoremap <silent> [h :GitGutterPrevHunk<CR>
+
+# Tagbar / outline
+nnoremap <silent> <leader>so :TagbarToggle<CR>
+
+# Quickfix / tasks
+g:asyncrun_open = 6
+nnoremap <silent> <leader>oo :copen<CR>
+nnoremap <silent> <leader>oq :cclose<CR>
+nnoremap <silent> <leader>or :AsyncRun 
+nnoremap <silent> ]q :cnext<CR>
+nnoremap <silent> [q :cprev<CR>
+
+# Yankstack
+g:yankstack_yank_keys = ['y', 'd']
+nmap <leader>p <Plug>yankstack_substitute_older_paste
+nmap <leader>P <Plug>yankstack_substitute_newer_paste
+
+# EasyAlign
+xmap ga <Plug>(EasyAlign)
+nmap ga <Plug>(EasyAlign)
+
+# Ctrlsf
+nmap <leader>sr <Plug>CtrlSFPrompt
+vmap <leader>sr <Plug>CtrlSFVwordPath
+nnoremap <silent> <leader>sR :CtrlSFToggle<CR>
+
+# Which-key (if installed)
+if exists(':WhichKey') == 2
+  nnoremap <silent> <leader> :WhichKey '<Space>'<CR>
+  nnoremap <silent> <localleader> :WhichKey ','<CR>
+endif
+
+# Markdown preview
+g:mkdp_auto_close = 0
+nnoremap <silent> <leader>mp :MarkdownPreviewToggle<CR>
+
+# ALE (fallback lint/format when no LSP formatter configured)
+g:ale_fix_on_save = 0
+g:ale_linters_explicit = 0
+g:ale_sign_error = 'E'
+g:ale_sign_warning = 'W'
+nnoremap <silent> <leader>cf :ALEFix<CR>
+
+# LSP (yegappan/lsp, Vim9)
+var lspServers: list<dict<any>> = []
+if executable('clangd')
+  add(lspServers, {name: 'clangd', filetype: ['c', 'cpp', 'objc', 'objcpp'], path: 'clangd', args: ['--background-index']})
+endif
+if executable('gopls')
+  add(lspServers, {name: 'gopls', filetype: ['go', 'gomod'], path: 'gopls', args: ['serve']})
+endif
+if executable('rust-analyzer')
+  add(lspServers, {name: 'rust-analyzer', filetype: ['rust'], path: 'rust-analyzer', args: []})
+endif
+if executable('typescript-language-server')
+  add(lspServers, {name: 'tsserver', filetype: ['javascript', 'javascriptreact', 'typescript', 'typescriptreact'], path: 'typescript-language-server', args: ['--stdio']})
+endif
+if executable('vtsls')
+  add(lspServers, {name: 'vtsls', filetype: ['javascript', 'javascriptreact', 'typescript', 'typescriptreact'], path: 'vtsls', args: ['--stdio']})
+endif
+if executable('pyright-langserver')
+  add(lspServers, {name: 'pyright', filetype: ['python'], path: 'pyright-langserver', args: ['--stdio']})
+endif
+if executable('lua-language-server')
+  add(lspServers, {name: 'lua-ls', filetype: ['lua'], path: 'lua-language-server', args: []})
+endif
+if executable('bash-language-server')
+  add(lspServers, {name: 'bashls', filetype: ['sh', 'bash'], path: 'bash-language-server', args: ['start']})
+endif
+if executable('zls')
+  add(lspServers, {name: 'zls', filetype: ['zig'], path: 'zls', args: []})
+endif
+if executable('taplo')
+  add(lspServers, {name: 'taplo', filetype: ['toml'], path: 'taplo', args: ['lsp', 'stdio']})
+endif
+if executable('yaml-language-server')
+  add(lspServers, {name: 'yamlls', filetype: ['yaml'], path: 'yaml-language-server', args: ['--stdio']})
+endif
+if executable('vscode-json-language-server')
+  add(lspServers, {name: 'jsonls', filetype: ['json', 'jsonc'], path: 'vscode-json-language-server', args: ['--stdio']})
+endif
+if executable('marksman')
+  add(lspServers, {name: 'marksman', filetype: ['markdown'], path: 'marksman', args: ['server']})
+endif
+if executable('docker-langserver')
+  add(lspServers, {name: 'dockerls', filetype: ['dockerfile'], path: 'docker-langserver', args: ['--stdio']})
+endif
+if executable('jdtls')
+  add(lspServers, {name: 'jdtls', filetype: ['java'], path: 'jdtls', args: []})
+endif
+if executable('vue-language-server')
+  add(lspServers, {name: 'vue', filetype: ['vue'], path: 'vue-language-server', args: ['--stdio']})
+endif
+if executable('svelteserver')
+  add(lspServers, {name: 'svelte', filetype: ['svelte'], path: 'svelteserver', args: ['--stdio']})
+endif
+if executable('sqls')
+  add(lspServers, {name: 'sqls', filetype: ['sql'], path: 'sqls', args: []})
+endif
+
+var lspOpts = {
+  autoHighlightDiags: true,
+  showDiagOnStatusLine: true,
+  completionMatcher: 'fuzzy',
+  ignoreMissingServer: true,
+  useBufferCompletion: true,
+}
+g:LspOptions = lspOpts
+augroup vim_lsp_setup
+  autocmd!
+  autocmd User LspSetup {
+    if exists('*LspOptionsSet')
+      LspOptionsSet(lspOpts)
+    endif
+    if exists('*LspAddServer')
+      LspAddServer(lspServers)
+    elseif exists('*lsp#lsp#RegisterServers')
+      lsp#lsp#RegisterServers(lspServers)
+    endif
+  }
+  autocmd User LspAttached {
+    nnoremap <buffer> gd <Cmd>LspGotoDefinition<CR>
+    nnoremap <buffer> gr <Cmd>LspShowReferences<CR>
+    nnoremap <buffer> gD <Cmd>LspGotoDeclaration<CR>
+    nnoremap <buffer> gi <Cmd>LspGotoImpl<CR>
+    nnoremap <buffer> gy <Cmd>LspGotoTypeDef<CR>
+    nnoremap <buffer> K <Cmd>LspHover<CR>
+    nnoremap <buffer> <leader>rn <Cmd>LspRename<CR>
+    nnoremap <buffer> <leader>ca <Cmd>LspCodeAction<CR>
+    nnoremap <buffer> <leader>cd <Cmd>LspDiagCurrent<CR>
+    nnoremap <buffer> [d <Cmd>LspDiagPrev<CR>
+    nnoremap <buffer> ]d <Cmd>LspDiagNext<CR>
+    nnoremap <buffer> <leader>cf <Cmd>LspFormat<CR>
+  }
+augroup END
+
+# asyncomplete
+inoremap <expr> <Tab>   pumvisible() ? "\<C-n>" : "\<Tab>"
+inoremap <expr> <S-Tab> pumvisible() ? "\<C-p>" : "\<S-Tab>"
+inoremap <expr> <CR>    pumvisible() ? (exists('*asyncomplete#close_popup') ? asyncomplete#close_popup() : "\<C-y>") : "\<CR>"
+
+# Copilot / Tabby
+g:copilot_no_tab_map = true
+imap <silent><script><expr> <C-l> copilot#Accept("\<C-l>")
+nnoremap <silent> <leader>ct :Copilot panel<CR>
+nnoremap <silent> <leader>cT :Tabby<CR>
+
+# Tests
+nmap <silent> <leader>tt :TestNearest<CR>
+nmap <silent> <leader>tT :TestFile<CR>
+nmap <silent> <leader>ts :TestSuite<CR>
+nmap <silent> <leader>tl :TestLast<CR>
+
+# Vimspector
+g:vimspector_enable_mappings = 'HUMAN'
+nmap <leader>dd <Plug>VimspectorContinue
+nmap <leader>ds <Plug>VimspectorStop
+nmap <leader>db <Plug>VimspectorToggleBreakpoint
+
+# Small convenience: source this file
+command! VimrcReload execute 'source ' .. fnameescape(expand('~/.config/vim/vimrc'))
+command! VimrcEdit edit ~/.config/vim/vimrc
+
+# Local overrides (optional)
+var local_vimrc = expand('~/.vimrc.local')
+if filereadable(local_vimrc)
+  execute 'source ' .. fnameescape(local_vimrc)
+endif
